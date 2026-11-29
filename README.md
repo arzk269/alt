@@ -1,104 +1,56 @@
 # Jalon
 
-Outil de recherche d'alternance/stage pour étudiants ingénieurs : profil structuré, matching automatique avec une offre, génération de CV et lettre de motivation, suivi des candidatures avec historique daté.
+Outil de recherche d'alternance et de stage pour étudiants ingénieurs : profil structuré, analyse notée d'une offre, CV et lettre adaptés, suivi des candidatures et des relances.
 
 ## Stack
 
-- **Frontend** : Flutter Web
-- **Backend** : Firebase (Auth, Firestore, Storage, Cloud Functions)
-- **Paiement** : Stripe Checkout (redirection hébergée, pas le SDK client — flutter_stripe_web est encore instable)
-- **Matching** : appel LLM via Cloud Function (function calling pour une sortie structurée), pas de ML custom
-- **Environnement de dev** : GitHub Codespaces (devcontainer Flutter), le temps d'acheter un Mac
+- Flutter Web (Riverpod, go_router), design system maison dans `lib/ui/`
+- Firebase : Auth, Firestore, Storage, Cloud Functions v2 (région `europe-west1`)
+- IA : API Anthropic appelée uniquement depuis les Functions, sorties structurées par outils
+- PDF générés côté client (`pdf`), cinq modèles de CV contrôlés ATS en CI
 
-## Structure du projet
+## Arborescence
 
-~~~
+```
 lib/
-├── main.dart                 # point d'entrée, initialise Firebase
-├── firebase_options.dart     # généré par flutterfire configure
-├── app.dart                  # widget racine, navigation (login vs app)
-│
-├── theme/
-│   └── app_theme.dart        # couleurs, typographie (IBM Plex), espacements
-│
-├── models/
-│   ├── competence.dart
-│   ├── experience.dart
-│   ├── profil.dart
-│   └── candidature.dart      # statut + historique (StatutCandidature, TypeEvenement)
-│
-├── repositories/             # seules classes autorisées à parler à Firestore
-│   ├── profil_repository.dart
-│   └── candidatures_repository.dart
-│
-├── services/
-│   ├── auth_service.dart              # login/signup/logout
-│   └── matching_service.dart          # appel Cloud Function LLM (à venir)
-│
-├── screens/
-│   ├── auth/
-│   ├── profil/
-│   ├── candidature/
-│   └── suivi/
-│
-└── widgets/                  # composants réutilisés (gauge, timeline, status_pill, status_dialog...)
-~~~
+  core/        démarrage, routes, formats, téléchargement
+  data/        modèles, accès Firestore, appels aux Functions
+  ui/          composants (boutons, champs, popovers, modales, toasts…)
+  features/    écrans : auth, onboarding, dashboard, profil, candidatures, documents, settings
+functions/src/ analyse d'offre, génération, import de CV, quotas, suppression de compte
+test/          tests PDF (5 modèles, avec et sans photo, lettre)
+tool/          ats_check.py : contrôle d'extraction texte des PDF
+```
 
-## Schéma Firestore
+## Mise en route
 
-~~~
-users/{uid}
-  nom, prenom, email, formation, ecole
-  disponibilite: { type: "alternance" | "stage", dateDebutSouhaitee }
-  competences: [{ id, nom, domaine, outils[] }]
-  photoUrl
+1. Prérequis : Flutter stable 3.50 ou plus, Node 24, Firebase CLI connecté au projet `jallon`.
+2. `flutter pub get` puis `cd functions && npm ci`.
+3. Clé API Anthropic : `firebase functions:secrets:set ANTHROPIC_API_KEY`.
+4. Déploiement :
+   ```
+   firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+   flutter build web --release && firebase deploy --only hosting
+   ```
+5. CORS du bucket Storage (nécessaire pour que la photo apparaisse dans les PDF) :
+   ```
+   gsutil cors set cors.json gs://jallon.appspot.com
+   ```
+   Adapte le nom du bucket s'il est en `.firebasestorage.app`.
 
-users/{uid}/candidatures/{candidatureId}
-  poste, entreprise
-  offreTexteBrut, offreUrl
-  domainePoste, competencesMatchees[], scoreMatching, raisonsMatching[]
-  cvGenereUrl, lmGeneree
-  statut: "a_postuler" | "envoyee" | "relance" | "entretien" | "refus"
-  historique: [{ type, date }]   # type inclut aussi "ajoutee"
-  createdAt
-~~~
+## Développement local
 
-## Scope V1
+- Émulateurs : `firebase emulators:start`, puis `flutter run -d chrome --dart-define=USE_EMULATORS=true`.
+- Tests et contrôle ATS :
+  ```
+  flutter test
+  python3 tool/ats_check.py build/test_pdfs
+  ```
 
-**Inclus** : profil structuré, import manuel d'offre (lien/texte collé), matching + score de pertinence (seuil indicatif à 75), génération CV/LM éditable, export PDF, dashboard de suivi avec statut modifiable et historique daté, authentification email/mot de passe.
+## CI
 
-**Hors scope V1** : auto-candidature, scraping/contact automatique, sourcing automatique d'offres (France Travail — prévu V2), responsive mobile complet (desktop uniquement pour l'instant).
+Chaque push lance l'analyse, les tests, le contrôle ATS des dix CV générés (une page, texte extractible par pdftotext, pdfminer et pypdf), le build web et le lint des Functions. Les aperçus PNG et texte des PDF sont publiés sur la branche `apercus-<branche>`.
 
-## Avancement
+## Limites mensuelles
 
-- [x] Modèles Dart (Competence, Experience, Profil, Candidature)
-- [x] AuthService
-- [x] ProfilRepository, CandidaturesRepository
-- [x] Écrans auth (login / signup)
-- [x] Squelette de navigation (sidebar + 3 écrans vides)
-- [ ] Écran nouvelle candidature (import offre + matching + génération)
-- [ ] Cloud Function de matching (appel LLM)
-- [ ] Écran suivi (feed + statut + historique)
-- [ ] Génération PDF (CV + LM)
-- [ ] Stripe Checkout
-
-## Setup
-
-~~~
-flutter pub get
-flutterfire configure
-flutter run -d web-server
-~~~
-
-## Mise à jour du profil (formations, projets, langues, certifications)
-
-Le profil ingénieur est passé de 4 sections (infos, compétences, expériences, dashboard) à un inventaire complet aligné sur les conventions d'un CV ingénieur junior français :
-
-- `users/{uid}` : ajout de `telephone`, `ville`, `linkedinUrl`, `githubUrl`, `mobilite`, `permis[]`, `langues[]`, `certifications[]`, `centresInteret[]`
-- `users/{uid}/formations/{id}` : nouvelle sous-collection (diplôme, établissement, dates, mention)
-- `users/{uid}/projets/{id}` : nouvelle sous-collection (projets académiques/personnels, distincts des expériences pro)
-- Les champs `formation`/`ecole` uniques ont été retirés du profil au profit de la liste `formations`
-
-Deux niveaux de jauge de complétude : une jauge globale pondérée (photo 10%, contact 10%, formation 15%, expérience/projet 20%, compétences 15%, langues 10%, mobilité/permis 5%, certifications/centres d'intérêt 15%), et un badge de statut par section (vide/partiel/complet).
-
-Volontairement exclu du modèle : date de naissance, nationalité, situation familiale.
+30 analyses, 30 générations et 60 extractions par utilisateur et par mois (`functions/src/config.ts`).
