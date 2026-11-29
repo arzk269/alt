@@ -48,6 +48,34 @@ class TemplateCv {
   final bool nomEnMajuscules;
   final double interligne;
   final double espaceSection;
+
+  /// Variante resserrée pour faire tenir le CV sur une page : on réduit d'abord
+  /// les espacements, puis la taille du texte, sans jamais descendre sous 9 pt.
+  TemplateCv resserre(int niveau) {
+    if (niveau <= 0) return this;
+    final espaces = niveau >= 1 ? 0.75 : 1.0;
+    final reduction = switch (niveau) { 1 => 0.0, 2 => 0.3, 3 => 0.6, _ => 0.9 };
+    final nouveauCorps = (corps - reduction) < 9.0 ? (corps < 9.0 ? corps : 9.0) : corps - reduction;
+    final ratio = nouveauCorps / corps;
+    return TemplateCv(
+      id: id,
+      nom: nom,
+      pourQui: pourQui,
+      polices: polices,
+      corps: nouveauCorps,
+      tailleNom: tailleNom * ratio,
+      tailleTitreSection: tailleTitreSection * ratio,
+      marges: (haut: marges.haut - 2, bas: marges.bas - 2, cotes: marges.cotes),
+      accent: accent,
+      secondaire: secondaire,
+      styleTitre: styleTitre,
+      ordre: ordre,
+      enteteCentre: enteteCentre,
+      nomEnMajuscules: nomEnMajuscules,
+      interligne: interligne * espaces,
+      espaceSection: espaceSection * espaces,
+    );
+  }
 }
 
 const _plex = PolicesTemplate(regulier: 'IBMPlexSans-Regular', gras: 'IBMPlexSans-SemiBold', titre: 'IBMPlexSans-SemiBold', mono: 'IBMPlexMono-Medium');

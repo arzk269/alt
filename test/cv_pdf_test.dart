@@ -33,11 +33,13 @@ void main() {
     final out = Directory('build/test_pdfs')..createSync(recursive: true);
     final donnees = donneesDemo();
     for (final t in templatesCv) {
-      final bytes = await genererCvPdf(construireCv(donnees, templateId: t.id));
-      File('${out.path}/CV_${t.id}.pdf').writeAsBytesSync(bytes);
-      expect(bytes.length, greaterThan(5000));
-      final avecPhoto = await genererCvPdf(construireCv(donnees, templateId: t.id), photo: File('test/assets/photo_demo.jpg').readAsBytesSync());
-      File('${out.path}/CV_${t.id}_photo.pdf').writeAsBytesSync(avecPhoto);
+      final sans = await genererCvPdfDetail(construireCv(donnees, templateId: t.id));
+      File('${out.path}/CV_${t.id}.pdf').writeAsBytesSync(sans.octets);
+      expect(sans.octets.length, greaterThan(5000));
+      final avec = await genererCvPdfDetail(construireCv(donnees, templateId: t.id), photo: File('test/assets/photo_demo.jpg').readAsBytesSync());
+      File('${out.path}/CV_${t.id}_photo.pdf').writeAsBytesSync(avec.octets);
+      // ignore: avoid_print
+      print('${t.id}: ${sans.pages} page(s), resserrement ${sans.resserrement} | photo: ${avec.pages} page(s), resserrement ${avec.resserrement}');
     }
     final lm = await genererLmPdf(
       profil: donnees.profil,

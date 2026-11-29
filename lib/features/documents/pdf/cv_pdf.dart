@@ -295,8 +295,25 @@ String _nomAvecMajuscules(String nom) {
   return '${parts.first} ${parts.skip(1).join(' ').toUpperCase()}';
 }
 
-Future<Uint8List> genererCvPdf(CvData cv, {Uint8List? photo}) async {
-  final t = templateParId(cv.templateId);
+/// Résultat de génération : les octets du PDF, le nombre de pages et le niveau
+/// de resserrement appliqué (0 = mise en page d'origine).
+typedef CvPdf = ({Uint8List octets, int pages, int resserrement});
+
+Future<Uint8List> genererCvPdf(CvData cv, {Uint8List? photo}) async => (await genererCvPdfDetail(cv, photo: photo)).octets;
+
+Future<CvPdf> genererCvPdfDetail(CvData cv, {Uint8List? photo}) async {
+  final base = templateParId(cv.templateId);
+  final image = photo != null ? pw.MemoryImage(photo) : null;
+  final premier = await _rendre(cv, base, image);
+  if (premier.pages <= 1) return (octets: premier.octets, pages: 1, resserrement: 0);
+  for (var niveau = 1; niveau <= 4; niveau++) {
+    final essai = await _rendre(cv, base.resserre(niveau), image);
+    if (essai.pages <= 1) return (octets: essai.octets, pages: 1, resserrement: niveau);
+  }
+  return (octets: premier.octets, pages: premier.pages, resserrement: 0);
+}
+
+Future<({Uint8List octets, int pages})> _rendre(CvData cv, TemplateCv t, pw.ImageProvider? photo) async {
   final s = _Styles(
     t,
     await chargerPolice(t.polices.regulier),
@@ -306,12 +323,13 @@ Future<Uint8List> genererCvPdf(CvData cv, {Uint8List? photo}) async {
   );
 
   final doc = pw.Document(title: 'CV ${cv.nom}', author: cv.auteur, creator: 'Jalon', subject: cv.titre, keywords: 'CV');
-  final widgets = <pw.Widget>[_entete(s, cv, photo != null ? pw.MemoryImage(photo) : null)];
+  final widgets = <pw.Widget>[_entete(s, cv, photo)];
   for (final type in t.ordre) {
     final section = cv.sections[type];
     if (section != null && !section.vide) widgets.addAll(_section(s, section));
   }
 
+  var pages = 0;
   doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4.copyWith(
       marginTop: t.marges.haut * PdfPageFormat.mm,
@@ -320,9 +338,14 @@ Future<Uint8List> genererCvPdf(CvData cv, {Uint8List? photo}) async {
       marginRight: t.marges.cotes * PdfPageFormat.mm,
     ),
     theme: pw.ThemeData.withFont(base: s.regulier, bold: s.gras),
+    header: (ctx) {
+      if (ctx.pageNumber > pages) pages = ctx.pageNumber;
+      return pw.SizedBox();
+    },
     build: (_) => widgets,
   ));
-  return doc.save();
+  final octets = await doc.save();
+  return (octets: octets, pages: pages);
 }
 
 String nomFichierCv(String nom, String entreprise) {
