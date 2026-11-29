@@ -435,11 +435,11 @@ class _CarteElementState extends State<_CarteElement> {
                 child: Opacity(
                   opacity: el.visible ? 1 : 0.5,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.titre, style: JText.bodyStrong.copyWith(fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(widget.titre, style: JText.bodyStrong.copyWith(fontSize: 14), maxLines: 2, overflow: TextOverflow.ellipsis),
                     Text(
                       el.visible ? '${widget.detail}${widget.detail.isEmpty ? '' : ' · '}${pluriel(el.puces.length, 'point')}' : 'Masqué dans ce CV',
                       style: JText.small.copyWith(fontSize: 12.5),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ]),

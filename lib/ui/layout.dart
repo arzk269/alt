@@ -69,10 +69,10 @@ class JCartouche extends StatelessWidget {
     final titreW = Text(titre, style: telephone ? JText.h2.copyWith(fontSize: 20) : JText.h1);
     final meta = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 4,
+      spacing: 14,
+      runSpacing: 6,
       children: [
         if (reference != null) Text(reference!, style: JText.monoSmall),
-        if (reference != null && etat != null) Container(width: 1, height: 12, margin: const EdgeInsets.symmetric(horizontal: 10), color: JColors.traitFort),
         if (etat != null) etat!,
       ],
     );

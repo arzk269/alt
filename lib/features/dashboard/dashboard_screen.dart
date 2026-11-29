@@ -46,12 +46,10 @@ class DashboardScreen extends ConsumerWidget {
             if (liste.isEmpty) {
               return _Disposition(
                 principal: [
-                  JPanel(
-                    child: JEmptyState(
-                      titre: 'Ta première candidature commence ici',
-                      message: 'Colle le lien d\'une offre : Jalon la note par rapport à ton profil, prépare un CV et une lettre adaptés, puis suit les relances pour toi.',
-                      action: JButton(label: 'Analyser une offre', icon: JIcons.flecheDroite, size: JButtonSize.large, onPressed: () => context.go('/candidatures/nouvelle')),
-                    ),
+                  JEmptyState(
+                    titre: 'Ta première candidature commence ici',
+                    message: 'Colle le lien d\'une offre : Jalon la note par rapport à ton profil, prépare un CV et une lettre adaptés, puis suit les relances pour toi.',
+                    action: JButton(label: 'Analyser une offre', icon: JIcons.flecheDroite, size: JButtonSize.large, onPressed: () => context.go('/candidatures/nouvelle')),
                   ),
                 ],
                 cote: cote,
