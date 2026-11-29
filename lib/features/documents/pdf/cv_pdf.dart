@@ -163,7 +163,7 @@ List<pw.Widget> _section(_Styles s, CvSection section) {
   ];
 }
 
-pw.Widget _entete(_Styles s, CvData cv) {
+pw.Widget _entete(_Styles s, CvData cv, pw.ImageProvider? photo) {
   final t = s.t;
   final nom = t.nomEnMajuscules ? _nomAvecMajuscules(cv.nom) : cv.nom;
   final contactSegments = <Segment>[];
@@ -187,7 +187,7 @@ pw.Widget _entete(_Styles s, CvData cv) {
   final dispoW = cv.disponibilite.isEmpty ? null : TexteAts.simple(cv.disponibilite, s.gras_.copyWith(fontSize: t.corps - 0.4), alignement: textAlign);
 
   if (t.styleTitre == StyleTitre.cartouche) {
-    return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+    final bloc = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
       nomW,
       if (titreW != null) titreW,
       pw.Container(
@@ -206,19 +206,86 @@ pw.Widget _entete(_Styles s, CvData cv) {
         ]),
       ),
     ]);
+    if (photo == null) return bloc;
+    return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+      pw.Expanded(child: bloc),
+      pw.Container(
+        width: 22 * PdfPageFormat.mm,
+        height: 27.5 * PdfPageFormat.mm,
+        decoration: pw.BoxDecoration(
+          border: pw.Border(
+            top: pw.BorderSide(color: _Styles.encre, width: 1.2),
+            bottom: pw.BorderSide(color: _Styles.encre, width: 0.5),
+            left: pw.BorderSide(color: _Styles.encre, width: 0.5),
+          ),
+        ),
+        padding: const pw.EdgeInsets.all(3),
+        child: pw.Image(photo, fit: pw.BoxFit.cover),
+      ),
+    ]);
+  }
+
+  final texte = pw.Column(crossAxisAlignment: align, children: [
+    nomW,
+    if (titreW != null) titreW,
+    pw.SizedBox(height: 4),
+    contactW,
+    if (dispoW != null) pw.Padding(padding: const pw.EdgeInsets.only(top: 2), child: dispoW),
+  ]);
+
+  pw.Widget contenu = texte;
+  if (photo != null) {
+    switch (t.styleTitre) {
+      case StyleTitre.classique:
+        contenu = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Container(
+            width: 21 * PdfPageFormat.mm,
+            height: 21 * PdfPageFormat.mm,
+            margin: const pw.EdgeInsets.only(bottom: 6),
+            decoration: pw.BoxDecoration(shape: pw.BoxShape.circle, border: pw.Border.all(color: t.accent, width: 0.8)),
+            padding: const pw.EdgeInsets.all(1.6),
+            child: pw.ClipOval(child: pw.Image(photo, fit: pw.BoxFit.cover)),
+          ),
+          texte,
+        ]);
+      case StyleTitre.recherche:
+        contenu = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+          pw.Expanded(child: texte),
+          pw.SizedBox(width: 6 * PdfPageFormat.mm),
+          pw.SizedBox(width: 20 * PdfPageFormat.mm, height: 25 * PdfPageFormat.mm, child: pw.Image(photo, fit: pw.BoxFit.cover)),
+        ]);
+      case StyleTitre.compact:
+        contenu = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Expanded(child: texte),
+          pw.SizedBox(width: 5 * PdfPageFormat.mm),
+          pw.ClipRRect(
+            horizontalRadius: 2,
+            verticalRadius: 2,
+            child: pw.SizedBox(width: 18 * PdfPageFormat.mm, height: 18 * PdfPageFormat.mm, child: pw.Image(photo, fit: pw.BoxFit.cover)),
+          ),
+        ]);
+      case StyleTitre.terrain:
+        contenu = pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Container(
+            width: 20 * PdfPageFormat.mm,
+            height: 25 * PdfPageFormat.mm,
+            margin: const pw.EdgeInsets.only(right: 5 * PdfPageFormat.mm),
+            decoration: pw.BoxDecoration(border: pw.Border.all(color: _gris(0xFFC9CED6), width: 0.6)),
+            padding: const pw.EdgeInsets.all(2),
+            child: pw.Image(photo, fit: pw.BoxFit.cover),
+          ),
+          pw.Expanded(child: texte),
+        ]);
+      case StyleTitre.cartouche:
+        break;
+    }
   }
 
   return pw.Container(
     width: double.infinity,
     padding: t.styleTitre == StyleTitre.recherche ? const pw.EdgeInsets.only(bottom: 6) : pw.EdgeInsets.zero,
     decoration: t.styleTitre == StyleTitre.recherche ? pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: t.accent, width: 0.6))) : null,
-    child: pw.Column(crossAxisAlignment: align, children: [
-      nomW,
-      if (titreW != null) titreW,
-      pw.SizedBox(height: 4),
-      contactW,
-      if (dispoW != null) pw.Padding(padding: const pw.EdgeInsets.only(top: 2), child: dispoW),
-    ]),
+    child: contenu,
   );
 }
 
@@ -228,7 +295,7 @@ String _nomAvecMajuscules(String nom) {
   return '${parts.first} ${parts.skip(1).join(' ').toUpperCase()}';
 }
 
-Future<Uint8List> genererCvPdf(CvData cv) async {
+Future<Uint8List> genererCvPdf(CvData cv, {Uint8List? photo}) async {
   final t = templateParId(cv.templateId);
   final s = _Styles(
     t,
@@ -239,7 +306,7 @@ Future<Uint8List> genererCvPdf(CvData cv) async {
   );
 
   final doc = pw.Document(title: 'CV ${cv.nom}', author: cv.auteur, creator: 'Jalon', subject: cv.titre, keywords: 'CV');
-  final widgets = <pw.Widget>[_entete(s, cv)];
+  final widgets = <pw.Widget>[_entete(s, cv, photo != null ? pw.MemoryImage(photo) : null)];
   for (final type in t.ordre) {
     final section = cv.sections[type];
     if (section != null && !section.vide) widgets.addAll(_section(s, section));

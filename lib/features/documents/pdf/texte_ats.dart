@@ -94,9 +94,12 @@ class TexteAts extends pw.Widget {
     }
 
     for (final m in mots) {
-      final debutLigne = ligne.morceaux.isEmpty;
+      var debutLigne = ligne.morceaux.isEmpty;
       final besoin = (debutLigne ? 0 : espaceEnAttente) + m.largeur;
-      if (!debutLigne && x + besoin > maxW + 0.01) fermerLigne();
+      if (!debutLigne && x + besoin > maxW + 0.01) {
+        fermerLigne();
+        debutLigne = true;
+      }
 
       final police = _police(context, m.style);
       final taille = _taille(m.style);

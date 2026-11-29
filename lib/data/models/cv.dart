@@ -152,6 +152,7 @@ class CvContenu {
     this.elements = const [],
     this.competencesIds = const [],
     this.sectionsMasquees = const [],
+    this.afficherPhoto = false,
     this.modifieLe,
   });
 
@@ -162,6 +163,7 @@ class CvContenu {
   final List<ElementCv> elements;
   final List<String> competencesIds;
   final List<TypeSection> sectionsMasquees;
+  final bool afficherPhoto;
   final DateTime? modifieLe;
 
   bool get estGenerique => elements.isEmpty;
@@ -174,6 +176,7 @@ class CvContenu {
         'elements': elements.map((e) => e.toJson()).toList(),
         'competencesIds': competencesIds,
         'sectionsMasquees': sectionsMasquees.map((e) => e.name).toList(),
+        'afficherPhoto': afficherPhoto,
       };
 
   factory CvContenu.fromJson(Json m) => CvContenu(
@@ -184,6 +187,7 @@ class CvContenu {
         elements: mapList(m, 'elements').map(ElementCv.fromJson).toList(),
         competencesIds: strList(m, 'competencesIds'),
         sectionsMasquees: strList(m, 'sectionsMasquees').map((s) => enumOf(TypeSection.values, s, TypeSection.profil)).toList(),
+        afficherPhoto: boolOf(m, 'afficherPhoto'),
         modifieLe: dateOf(m, 'modifieLe'),
       );
 
@@ -195,6 +199,7 @@ class CvContenu {
     List<ElementCv>? elements,
     List<String>? competencesIds,
     List<TypeSection>? sectionsMasquees,
+    bool? afficherPhoto,
   }) =>
       CvContenu(
         templateId: templateId ?? this.templateId,
@@ -204,6 +209,7 @@ class CvContenu {
         elements: elements ?? this.elements,
         competencesIds: competencesIds ?? this.competencesIds,
         sectionsMasquees: sectionsMasquees ?? this.sectionsMasquees,
+        afficherPhoto: afficherPhoto ?? this.afficherPhoto,
         modifieLe: modifieLe,
       );
 }

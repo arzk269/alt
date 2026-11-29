@@ -36,6 +36,8 @@ void main() {
       final bytes = await genererCvPdf(construireCv(donnees, templateId: t.id));
       File('${out.path}/CV_${t.id}.pdf').writeAsBytesSync(bytes);
       expect(bytes.length, greaterThan(5000));
+      final avecPhoto = await genererCvPdf(construireCv(donnees, templateId: t.id), photo: File('test/assets/photo_demo.jpg').readAsBytesSync());
+      File('${out.path}/CV_${t.id}_photo.pdf').writeAsBytesSync(avecPhoto);
     }
     final lm = await genererLmPdf(
       profil: donnees.profil,
