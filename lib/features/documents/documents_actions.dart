@@ -25,7 +25,7 @@ Future<Uint8List?> chargerPhoto(WidgetRef ref) async {
 Future<CvData?> cvCourant(WidgetRef ref, {String? candidatureId, CvContenu? contenu}) async {
   final donnees = ref.read(donneesProfilProvider).valueOrNull;
   if (donnees == null) return null;
-  final c = contenu ?? (candidatureId != null ? ref.read(cvContenuProvider(candidatureId)).valueOrNull : null) ?? CvContenu(templateId: donnees.profil.templateCv);
+  final c = contenu ?? (candidatureId != null ? ref.read(cvContenuProvider(candidatureId)).valueOrNull : null) ?? donnees.profil.cvGeneral ?? CvContenu(templateId: donnees.profil.templateCv);
   return construireCv(donnees, contenu: c);
 }
 
@@ -33,7 +33,7 @@ Future<void> telechargerCv(WidgetRef ref, {String? candidatureId, CvContenu? con
   try {
     final cv = fige ?? await cvCourant(ref, candidatureId: candidatureId, contenu: contenu);
     if (cv == null) return;
-    final afficherPhoto = contenu?.afficherPhoto ?? (candidatureId != null ? ref.read(cvContenuProvider(candidatureId)).valueOrNull?.afficherPhoto : false) ?? false;
+    final afficherPhoto = contenu?.afficherPhoto ?? (candidatureId != null ? ref.read(cvContenuProvider(candidatureId)).valueOrNull?.afficherPhoto : ref.read(profilProvider).valueOrNull?.cvGeneral?.afficherPhoto) ?? false;
     final photo = afficherPhoto ? await chargerPhoto(ref) : null;
     final octets = await genererCvPdf(cv, photo: photo);
     telechargerFichier(octets, nomFichierCv(cv.nom, entreprise), 'application/pdf');

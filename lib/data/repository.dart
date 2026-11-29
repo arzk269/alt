@@ -230,6 +230,9 @@ class JalonRepository {
   Future<void> sauverCv(String candidatureId, CvContenu contenu) =>
       documents(candidatureId).doc('cv').set({...contenu.toJson(), 'modifieLe': FieldValue.serverTimestamp()});
 
+  Future<void> sauverCvGeneral(CvContenu contenu) =>
+      majProfil({'cvGeneral': {...contenu.toJson(), 'modifieLe': FieldValue.serverTimestamp()}, 'templateCv': contenu.templateId});
+
   Future<void> sauverLettre(String candidatureId, LettreMotivation lettre) =>
       documents(candidatureId).doc('lm').set({...lettre.toJson(), 'modifieLe': FieldValue.serverTimestamp()});
 

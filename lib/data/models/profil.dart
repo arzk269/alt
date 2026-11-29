@@ -1,4 +1,5 @@
 import '../json.dart';
+import 'cv.dart';
 
 enum TypeContrat { alternance, stage }
 
@@ -272,6 +273,7 @@ class Profil {
     this.distinctions = const [],
     this.onboardingTermine = false,
     this.templateCv = 'cartouche',
+    this.cvGeneral,
     this.updatedAt,
   });
 
@@ -297,6 +299,7 @@ class Profil {
   final List<Distinction> distinctions;
   final bool onboardingTermine;
   final String templateCv;
+  final CvContenu? cvGeneral;
   final DateTime? updatedAt;
 
   String get nomComplet => '$prenom $nom'.trim();
@@ -326,6 +329,7 @@ class Profil {
         distinctions: mapList(m, 'distinctions').map(Distinction.fromJson).toList(),
         onboardingTermine: boolOf(m, 'onboardingTermine'),
         templateCv: str(m, 'templateCv', 'cartouche'),
+        cvGeneral: mapOf(m, 'cvGeneral').isEmpty ? null : CvContenu.fromJson(mapOf(m, 'cvGeneral')),
         updatedAt: dateOf(m, 'updatedAt'),
       );
 }
