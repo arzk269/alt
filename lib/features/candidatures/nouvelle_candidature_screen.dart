@@ -238,7 +238,7 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
         ),
         const Divider(height: 32),
         Row(children: [
-          Expanded(child: Text('Déjà postulé ailleurs, ou pas besoin d\'analyse ?', style: JText.small)),
+          Expanded(child: Text('Déjà postulé ailleurs, ou pas besoin d\'analyse\u00a0?', style: JText.small)),
           JButton.ghost(label: 'Ajouter manuellement', onPressed: () => ajouterManuellement(context, ref)),
         ]),
       ]),

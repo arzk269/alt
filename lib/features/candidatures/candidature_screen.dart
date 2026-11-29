@@ -304,24 +304,26 @@ class _ReglePainter extends CustomPainter {
       ..strokeWidth = 1);
     _texte(canvas, 'AUJ.', Offset(xAuj - 12, y + 9), JColors.gris);
 
+    final etiquettes = <(String, double, double, Color)>[];
     if (c.relanceLe != null && !c.statut.terminee) {
       final xr = xDe(c.relanceLe!);
+      final couleur = c.relanceEnRetard ? JColors.rouge : JColors.ambre;
       final p = Paint()
-        ..color = c.relanceEnRetard ? JColors.rouge : JColors.ambre
+        ..color = couleur
         ..strokeWidth = 1;
       for (var yy = y - 44; yy < y; yy += 5) {
         canvas.drawLine(Offset(xr, yy), Offset(xr, yy + 2.5), p);
       }
-      _texte(canvas, 'RELANCE', Offset(xr + 4, y - 46), c.relanceEnRetard ? JColors.rouge : JColors.ambre);
+      etiquettes.add(('RELANCE', xr, y - 46, couleur));
     }
 
     var dernierX = -100.0;
     var niveau = 0;
     for (final e in events) {
       final x = xDe(e.date);
-      niveau = (x - dernierX < 60) ? (niveau + 1) % 3 : 0;
+      niveau = (x - dernierX < 70) ? (niveau + 1) % 3 : 0;
       dernierX = x;
-      final h = 26.0 + niveau * 12;
+      final h = 22.0 + niveau * 13;
       const seg = 4;
       final couleur = e.creation ? JColors.grisClair : (e.statut == Statut.refusee ? JColors.brique : JColors.rouge);
       for (var k = 0; k < seg; k++) {
@@ -331,7 +333,15 @@ class _ReglePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..color = JColors.encre
         ..strokeWidth = 0.6);
-      _texte(canvas, (e.creation ? 'Créée' : e.statut.libelle(c.type)).toUpperCase(), Offset(x + 5, y - h - 1), JColors.encre);
+      etiquettes.add(((e.creation ? 'Créée' : e.statut.libelle(c.type)).toUpperCase(), x, y - h - 1, JColors.encre));
+    }
+
+    // Étiquettes en dernier, sur fond papier, basculées à gauche près du bord droit.
+    for (final (t, x, yy, couleur) in etiquettes) {
+      final tp = TextPainter(text: TextSpan(text: t, style: JText.monoLabel.copyWith(fontSize: 9.5, color: couleur)), textDirection: TextDirection.ltr)..layout();
+      final gaucheEtiquette = x + 5 + tp.width > droite ? x - 5 - tp.width : x + 5;
+      canvas.drawRect(Rect.fromLTWH(gaucheEtiquette - 2, yy - 1, tp.width + 4, tp.height + 2), Paint()..color = JColors.surface);
+      tp.paint(canvas, Offset(gaucheEtiquette, yy));
     }
   }
 
