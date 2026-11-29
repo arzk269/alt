@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/telechargement.dart';
 import '../../data/functions.dart';
 import '../../data/json.dart';
 import '../../data/models/parcours.dart';
@@ -49,10 +49,9 @@ class ProfilImporte {
 }
 
 Future<void> importerCv(BuildContext context, WidgetRef ref) async {
-  final res = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf'], withData: true);
-  final fichier = res?.files.firstOrNull;
-  if (fichier == null || fichier.bytes == null) return;
-  if (fichier.bytes!.length > 5 * 1024 * 1024) {
+  final fichier = await choisirFichier(accept: 'application/pdf,.pdf');
+  if (fichier == null) return;
+  if (fichier.octets.length > 5 * 1024 * 1024) {
     toastErreur('Le fichier dépasse 5 Mo.');
     return;
   }
@@ -62,7 +61,7 @@ Future<void> importerCv(BuildContext context, WidgetRef ref) async {
     context: context,
     titre: 'Import de ton CV',
     largeur: 480,
-    builder: (ctx) => _ImportEnCours(octets: fichier.bytes!, onTermine: (p) => Navigator.of(ctx).pop(p)),
+    builder: (ctx) => _ImportEnCours(octets: fichier.octets, onTermine: (p) => Navigator.of(ctx).pop(p)),
   );
   if (resultat == null || !context.mounted) return;
 

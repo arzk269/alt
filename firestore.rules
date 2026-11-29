@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() {
+      return request.auth != null;
+    }
+    function proprietaire(uid) {
+      return connecte() && request.auth.uid == uid;
+    }
+    function tailleRaisonnable() {
+      return request.resource.data.size() < 80;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if proprietaire(uid);
+      allow create, update: if proprietaire(uid) && tailleRaisonnable();
+
+      match /{collection}/{docId} {
+        allow read: if proprietaire(uid);
+        allow write: if proprietaire(uid)
+          && collection in ['formations', 'experiences', 'projets', 'engagements', 'candidatures'];
+      }
+
+      match /candidatures/{candidatureId}/documents/{docId} {
+        allow read, write: if proprietaire(uid) && docId in ['cv', 'lm', 'cv_envoye'];
+      }
+
+      match /analyses/{analyseId} {
+        allow read: if proprietaire(uid);
+        allow write: if false;
+      }
+
+      match /prive/{docId} {
+        allow read: if proprietaire(uid);
+        allow write: if false;
+      }
+    }
+
+    match /journal_ia/{id} {
+      allow read, write: if false;
+    }
+  }
+}
