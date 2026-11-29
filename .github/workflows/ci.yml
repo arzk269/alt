@@ -5,6 +5,9 @@ on:
     branches: ['**']
   pull_request:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -31,14 +34,29 @@ jobs:
           sudo apt-get install -y -qq poppler-utils > /dev/null
           pip install -q pdfminer.six pypdf
           python3 tool/ats_check.py build/test_pdfs
+      - name: Aperçus des PDF
+        if: always() && hashFiles('build/test_pdfs/*.pdf') != ''
+        run: |
+          mkdir -p apercus/pdf
+          for f in build/test_pdfs/*.pdf; do
+            n=$(basename "$f" .pdf)
+            cp "$f" apercus/pdf/
+            pdftoppm -r 70 -png "$f" "apercus/pdf/$n"
+            pdftotext "$f" "apercus/pdf/$n.pdftotext.txt"
+            python3 -c "import sys;from pypdf import PdfReader;print('\n'.join(p.extract_text() for p in PdfReader(sys.argv[1]).pages))" "$f" > "apercus/pdf/$n.pypdf.txt"
+          done
       - name: Build web
         run: flutter build web --release
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pdfs
-          path: build/test_pdfs
-          if-no-files-found: ignore
+      - name: Publier les aperçus
+        if: always() && hashFiles('apercus/**') != ''
+        run: |
+          cd apercus
+          git init -q
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add -A
+          git commit -q -m "Aperçus ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/apercus-${GITHUB_REF_NAME}
 
   functions:
     runs-on: ubuntu-latest

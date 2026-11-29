@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../core/format.dart';
 import '../../../data/models/cv.dart';
 import 'templates.dart';
+import 'texte_ats.dart';
 
 final _cachePolices = <String, pw.Font>{};
 
@@ -52,7 +53,7 @@ pw.Widget _titreSection(_Styles s, String texte) {
         child: pw.Row(children: [
           pw.Container(width: 8.5, height: 1.4, color: t.accent),
           pw.SizedBox(width: 5.5),
-          pw.Text(texte.toUpperCase(), style: pw.TextStyle(font: s.mono ?? s.gras, fontSize: t.tailleTitreSection, letterSpacing: 0.35, color: _Styles.encre)),
+          pw.Expanded(child: TexteAts.simple(texte.toUpperCase(), pw.TextStyle(font: s.mono ?? s.gras, fontSize: t.tailleTitreSection, letterSpacing: 0.35, color: _Styles.encre))),
         ]),
       );
     case StyleTitre.classique:
@@ -60,17 +61,17 @@ pw.Widget _titreSection(_Styles s, String texte) {
         margin: const pw.EdgeInsets.only(bottom: 4),
         padding: const pw.EdgeInsets.only(bottom: 1.5),
         decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: t.accent, width: 1))),
-        child: pw.Text(texte.toUpperCase(), style: pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: t.accent)),
+        child: TexteAts.simple(texte.toUpperCase(), pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: t.accent)),
       );
     case StyleTitre.recherche:
       return pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 3),
-        child: pw.Text(texte, style: pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, color: t.accent)),
+        child: TexteAts.simple(texte, pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, color: t.accent)),
       );
     case StyleTitre.compact:
       return pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 3),
-        child: pw.Text(texte.toUpperCase(), style: pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: t.accent)),
+        child: TexteAts.simple(texte.toUpperCase(), pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: t.accent)),
       );
     case StyleTitre.terrain:
       return pw.Container(
@@ -78,7 +79,7 @@ pw.Widget _titreSection(_Styles s, String texte) {
         margin: const pw.EdgeInsets.only(bottom: 4),
         padding: const pw.EdgeInsets.symmetric(horizontal: 5.5, vertical: 2.2),
         color: _gris(0xFFEEF1F4),
-        child: pw.Text(texte.toUpperCase(), style: pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: _gris(0xFF12263A))),
+        child: TexteAts.simple(texte.toUpperCase(), pw.TextStyle(font: s.titre, fontSize: t.tailleTitreSection, letterSpacing: 0.4, color: _gris(0xFF12263A))),
       );
   }
 }
@@ -88,24 +89,24 @@ double _retrait(_Styles s) => s.t.styleTitre == StyleTitre.terrain ? 5.5 : 0;
 pw.Widget _puce(_Styles s, String texte) => pw.Padding(
       padding: const pw.EdgeInsets.only(top: 0.5),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.SizedBox(width: 10, child: pw.Text('•', style: s.corps)),
-        pw.Expanded(child: pw.Text(texte, style: s.corps)),
+        pw.SizedBox(width: 10, child: TexteAts.simple('•', s.corps)),
+        pw.Expanded(child: TexteAts.simple(texte, s.corps)),
       ]),
     );
 
 pw.Widget _entree(_Styles s, CvEntree e) {
-  final ligne2 = <pw.InlineSpan>[];
-  if (e.organisme.isNotEmpty) ligne2.add(pw.TextSpan(text: e.organisme, style: s.corpsSecondaire));
+  final ligne2 = <Segment>[];
+  if (e.organisme.isNotEmpty) ligne2.add(Segment(e.organisme, s.corpsSecondaire));
   if (e.dates.isNotEmpty) {
-    if (ligne2.isNotEmpty) ligne2.add(pw.TextSpan(text: ' · ', style: s.corpsSecondaire.copyWith(color: _gris(0xFFA0A6B1))));
-    ligne2.add(pw.TextSpan(text: e.dates, style: s.dates));
+    if (ligne2.isNotEmpty) ligne2.add(Segment('·', s.corpsSecondaire.copyWith(color: _gris(0xFFA0A6B1))));
+    ligne2.add(Segment(e.dates, s.dates));
   }
   return pw.Padding(
     padding: pw.EdgeInsets.only(bottom: 4, left: _retrait(s), right: _retrait(s)),
     child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Text(e.titre, style: s.titreEntree),
-      if (ligne2.isNotEmpty) pw.RichText(text: pw.TextSpan(children: ligne2)),
-      if (e.details.isNotEmpty) pw.Text(e.details, style: s.corpsSecondaire),
+      TexteAts.simple(e.titre, s.titreEntree),
+      if (ligne2.isNotEmpty) TexteAts(ligne2),
+      if (e.details.isNotEmpty) TexteAts.simple(e.details, s.corpsSecondaire),
       ...e.puces.map((p) => _puce(s, p)),
     ]),
   );
@@ -119,7 +120,7 @@ List<pw.Widget> _section(_Styles s, CvSection section) {
   switch (section.type) {
     case TypeSection.profil:
     case TypeSection.interets:
-      corps.add(pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: r), child: pw.Text(section.texte, style: s.corps)));
+      corps.add(pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: r), child: TexteAts.simple(section.texte, s.corps)));
     case TypeSection.competences:
       corps.add(pw.Padding(
         padding: pw.EdgeInsets.symmetric(horizontal: r),
@@ -128,27 +129,23 @@ List<pw.Widget> _section(_Styles s, CvSection section) {
           children: section.lignes
               .map((l) => pw.Padding(
                     padding: const pw.EdgeInsets.only(bottom: 1),
-                    child: pw.RichText(text: pw.TextSpan(children: [
-                      pw.TextSpan(text: '${l.libelle} : ', style: s.gras_),
-                      pw.TextSpan(text: l.valeur, style: s.corps),
-                    ])),
+                    child: TexteAts([Segment('${l.libelle} :', s.gras_), Segment(l.valeur, s.corps)]),
                   ))
               .toList(),
         ),
       ));
     case TypeSection.langues:
-      final spans = <pw.InlineSpan>[];
+      final spans = <Segment>[];
       for (var i = 0; i < section.lignes.length; i++) {
         final l = section.lignes[i];
-        if (i > 0) spans.add(pw.TextSpan(text: ' · ', style: s.corps));
-        spans.add(pw.TextSpan(text: l.libelle, style: s.gras_));
-        spans.add(pw.TextSpan(text: ' : ${l.valeur}', style: s.corps));
+        spans.add(Segment(i > 0 ? '· ${l.libelle}' : l.libelle, s.gras_));
+        spans.add(Segment(': ${l.valeur}', s.corps));
       }
-      corps.add(pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: r), child: pw.RichText(text: pw.TextSpan(children: spans))));
+      corps.add(pw.Padding(padding: pw.EdgeInsets.symmetric(horizontal: r), child: TexteAts(spans)));
     case TypeSection.certifications:
       corps.add(pw.Padding(
         padding: pw.EdgeInsets.symmetric(horizontal: r),
-        child: pw.Text(section.lignes.map((l) => l.valeur).join(' · '), style: s.corps),
+        child: TexteAts.simple(section.lignes.map((l) => l.valeur).join(' · '), s.corps),
       ));
     case TypeSection.formation:
     case TypeSection.experience:
@@ -169,25 +166,25 @@ List<pw.Widget> _section(_Styles s, CvSection section) {
 pw.Widget _entete(_Styles s, CvData cv) {
   final t = s.t;
   final nom = t.nomEnMajuscules ? _nomAvecMajuscules(cv.nom) : cv.nom;
-  final contactSpans = <pw.InlineSpan>[];
+  final contactSegments = <Segment>[];
+  final styleContact = s.corpsSecondaire.copyWith(fontSize: t.corps - 0.8);
+  final styleSep = styleContact.copyWith(color: _gris(0xFFA0A6B1));
   for (var i = 0; i < cv.contact.length; i++) {
-    if (i > 0) contactSpans.add(pw.TextSpan(text: '  ·  ', style: s.corpsSecondaire.copyWith(color: _gris(0xFFA0A6B1))));
-    contactSpans.add(pw.TextSpan(text: cv.contact[i], style: s.corpsSecondaire.copyWith(fontSize: t.corps - 0.8)));
+    if (i > 0) contactSegments.add(Segment('·', styleSep));
+    contactSegments.add(Segment(cv.contact[i], styleContact));
   }
   final align = t.enteteCentre ? pw.CrossAxisAlignment.center : pw.CrossAxisAlignment.start;
   final textAlign = t.enteteCentre ? pw.TextAlign.center : pw.TextAlign.left;
 
-  final nomW = pw.Text(nom, style: pw.TextStyle(font: s.titre, fontSize: t.tailleNom, color: _Styles.encre), textAlign: textAlign);
+  final nomW = TexteAts.simple(nom, pw.TextStyle(font: s.titre, fontSize: t.tailleNom, color: _Styles.encre), alignement: textAlign);
   final titreW = cv.titre.isEmpty
       ? null
       : pw.Padding(
           padding: const pw.EdgeInsets.only(top: 2),
-          child: pw.Text(cv.titre, style: pw.TextStyle(font: s.regulier, fontSize: t.corps + 1.4, color: t.styleTitre == StyleTitre.cartouche ? t.secondaire : t.accent), textAlign: textAlign),
+          child: TexteAts.simple(cv.titre, pw.TextStyle(font: s.regulier, fontSize: t.corps + 1.4, color: t.styleTitre == StyleTitre.cartouche ? t.secondaire : t.accent), alignement: textAlign),
         );
-  final contactW = pw.RichText(text: pw.TextSpan(children: contactSpans), textAlign: textAlign);
-  final dispoW = cv.disponibilite.isEmpty
-      ? null
-      : pw.Text(cv.disponibilite, style: s.gras_.copyWith(fontSize: t.corps - 0.4), textAlign: textAlign);
+  final contactW = TexteAts(contactSegments, alignement: textAlign);
+  final dispoW = cv.disponibilite.isEmpty ? null : TexteAts.simple(cv.disponibilite, s.gras_.copyWith(fontSize: t.corps - 0.4), alignement: textAlign);
 
   if (t.styleTitre == StyleTitre.cartouche) {
     return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -204,7 +201,7 @@ pw.Widget _entete(_Styles s, CvData cv) {
           if (dispoW != null)
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 3),
-              child: pw.Row(children: [pw.Container(width: 6, height: 6, color: t.accent), pw.SizedBox(width: 5), pw.Flexible(child: dispoW)]),
+              child: pw.Row(children: [pw.Container(width: 6, height: 6, color: t.accent), pw.SizedBox(width: 5), pw.Expanded(child: dispoW)]),
             ),
         ]),
       ),

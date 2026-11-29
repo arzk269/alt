@@ -7,6 +7,7 @@ import '../../../core/format.dart';
 import '../../../data/models/cv.dart';
 import '../../../data/models/profil.dart';
 import 'cv_pdf.dart';
+import 'texte_ats.dart';
 
 Future<Uint8List> genererLmPdf({required Profil profil, required LettreMotivation lettre, required String entreprise, DateTime? date}) async {
   final regulier = await chargerPolice('IBMPlexSans-Regular');
@@ -38,29 +39,26 @@ Future<Uint8List> genererLmPdf({required Profil profil, required LettreMotivatio
     theme: pw.ThemeData.withFont(base: regulier, bold: gras),
     build: (_) => [
       pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Text(expediteur.first, style: corps.copyWith(font: gras)),
-        ...expediteur.skip(1).map((l) => pw.Text(l, style: petit)),
+        TexteAts.simple(expediteur.first, corps.copyWith(font: gras)),
+        ...expediteur.skip(1).map((l) => TexteAts.simple(l, petit)),
       ]),
       pw.SizedBox(height: 18),
       pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Text(entreprise, style: corps.copyWith(font: gras)),
-          if (lettre.destinataire.trim().isNotEmpty) pw.Text(lettre.destinataire.trim(), style: petit),
+          TexteAts.simple(entreprise, corps.copyWith(font: gras)),
+          if (lettre.destinataire.trim().isNotEmpty) TexteAts.simple(lettre.destinataire.trim(), petit),
           pw.SizedBox(height: 10),
-          pw.Text(ligneDate, style: petit),
+          TexteAts.simple(ligneDate, petit),
         ]),
       ),
       pw.SizedBox(height: 22),
       if (lettre.objet.trim().isNotEmpty)
-        pw.RichText(text: pw.TextSpan(children: [
-          pw.TextSpan(text: 'Objet : ', style: corps.copyWith(font: gras)),
-          pw.TextSpan(text: lettre.objet.trim(), style: corps),
-        ])),
+        TexteAts([Segment('Objet :', corps.copyWith(font: gras)), Segment(lettre.objet.trim(), corps)]),
       pw.SizedBox(height: 16),
-      ...paragraphes.map((p) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9), child: pw.Text(p, style: corps, textAlign: pw.TextAlign.justify))),
+      ...paragraphes.map((p) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9), child: TexteAts.simple(p, corps))),
       pw.SizedBox(height: 14),
-      pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text(profil.nomComplet, style: corps.copyWith(font: gras))),
+      pw.Align(alignment: pw.Alignment.centerRight, child: TexteAts.simple(profil.nomComplet, corps.copyWith(font: gras))),
     ],
   ));
   return doc.save();
