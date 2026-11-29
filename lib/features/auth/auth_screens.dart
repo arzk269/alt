@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/repository.dart';
+import '../../demo/demo.dart';
 import '../../ui/button.dart';
 import '../../ui/controls.dart';
 import '../../ui/field.dart';
@@ -212,8 +213,8 @@ class ConnexionScreen extends ConsumerStatefulWidget {
 }
 
 class _ConnexionScreenState extends ConsumerState<ConnexionScreen> {
-  final _email = TextEditingController();
-  final _mdp = TextEditingController();
+  final _email = TextEditingController(text: modeDemo ? 'ines.laurent@email.fr' : '');
+  final _mdp = TextEditingController(text: modeDemo ? 'demonstration' : '');
   bool _chargement = false;
   String? _erreur;
 
@@ -225,6 +226,10 @@ class _ConnexionScreenState extends ConsumerState<ConnexionScreen> {
   }
 
   Future<void> _connecter() async {
+    if (modeDemo) {
+      demoConnecte.value = true;
+      return;
+    }
     if (!emailValide(_email.text)) {
       setState(() => _erreur = 'Saisis une adresse email valide.');
       return;
@@ -325,6 +330,10 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
       _chargement = true;
       _erreur = null;
     });
+    if (modeDemo) {
+      demoConnecte.value = true;
+      return;
+    }
     try {
       final cred = await ref.read(authProvider).createUserWithEmailAndPassword(email: _email.text.trim(), password: _mdp.text);
       await cred.user!.updateDisplayName('${_prenom.text.trim()} ${_nom.text.trim()}');
@@ -416,6 +425,13 @@ class _MotDePasseOublieScreenState extends ConsumerState<MotDePasseOublieScreen>
       _chargement = true;
       _erreur = null;
     });
+    if (modeDemo) {
+      setState(() {
+        _chargement = false;
+        _envoye = true;
+      });
+      return;
+    }
     try {
       await ref.read(authProvider).sendPasswordResetEmail(email: _email.text.trim());
       if (mounted) setState(() => _envoye = true);

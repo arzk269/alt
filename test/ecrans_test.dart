@@ -49,80 +49,7 @@ Future<void> _chargerPolices() async {
   }
 }
 
-DateTime _jours(int n) => DateTime.now().subtract(Duration(days: n));
-
-Map<String, dynamic> _ev(Statut s, int ilYa, {bool creation = false}) => {'id': '${s.name}$ilYa', 'statut': s.name, 'date': _jours(ilYa).toIso8601String(), 'creation': creation};
-
-final _analyse = {
-  'id': 'a1',
-  'poste': 'Ingénieur calcul thermomécanique en alternance',
-  'entreprise': 'Vectral Industries',
-  'score': 78,
-  'domaine': 'Calcul de structures',
-  'notes': [
-    {'critere': 'Compétences techniques', 'points': 32, 'max': 40, 'justification': 'Ansys Mechanical et MEF demandés, maîtrisés.'},
-    {'critere': 'Formation', 'points': 18, 'max': 20, 'justification': 'Master mécanique adapté.'},
-    {'critere': 'Expériences', 'points': 14, 'max': 20, 'justification': 'Un stage calcul pertinent.'},
-    {'critere': 'Contrat', 'points': 8, 'max': 10, 'justification': 'Rythme compatible.'},
-    {'critere': 'Localisation', 'points': 6, 'max': 10, 'justification': 'Toulouse, hors zone principale.'},
-  ],
-  'bloquants': [
-    {'critere': 'Date de début', 'statut': 'compatible', 'detail': 'Septembre 2027, comme ta recherche.'},
-    {'critere': 'Lieu', 'statut': 'aVerifier', 'detail': 'Toulouse, à confirmer avec ta zone.'},
-  ],
-  'competencesTrouvees': ['Ansys Mechanical', 'MEF', 'Python', 'RDM'],
-  'competencesManquantes': ['Abaqus', 'Fatigue'],
-  'pointsForts': ['Stage calcul avec automatisation Python', 'Projet poutre de pont roulant'],
-  'infos': {'typeContrat': 'Alternance', 'duree': '24 mois', 'dateDebut': 'Septembre 2027', 'lieu': 'Toulouse', 'remuneration': 'Selon grille'},
-};
-
-List<(String, Map<String, dynamic>)> _brutes() => [
-      ('k8Qa1', {
-        'entreprise': 'Vectral Industries',
-        'poste': 'Ingénieur calcul thermomécanique',
-        'type': 'alternance',
-        'lieu': 'Toulouse',
-        'lien': 'https://exemple.fr/offre',
-        'statut': 'relancee',
-        'historique': [_ev(Statut.aPostuler, 21, creation: true), _ev(Statut.envoyee, 19), _ev(Statut.relancee, 9)],
-        'relanceLe': _jours(1).toIso8601String(),
-        'analyse': _analyse,
-        'aDesDocuments': true,
-        'createdAt': _jours(21).toIso8601String(),
-        'contact': {'nom': 'Claire Martin', 'email': 'recrutement@vectral.fr'},
-      }),
-      ('b2', {
-        'entreprise': 'Hélios Énergie',
-        'poste': 'Alternance bureau d\'études thermique',
-        'type': 'alternance',
-        'lieu': 'Lyon',
-        'statut': 'entretien',
-        'historique': [_ev(Statut.aPostuler, 14, creation: true), _ev(Statut.envoyee, 13), _ev(Statut.entretien, 3)],
-        'analyse': {..._analyse, 'score': 64},
-        'createdAt': _jours(14).toIso8601String(),
-      }),
-      ('c3', {
-        'entreprise': 'Aérostructures Sud',
-        'poste': 'Ingénieur simulation structures',
-        'type': 'alternance',
-        'statut': 'aPostuler',
-        'historique': [_ev(Statut.aPostuler, 2, creation: true)],
-        'analyse': {..._analyse, 'score': 46},
-        'createdAt': _jours(2).toIso8601String(),
-      }),
-      ('d4', {
-        'entreprise': 'Nordmeca',
-        'poste': 'Alternance méthodes',
-        'type': 'alternance',
-        'statut': 'refusee',
-        'historique': [_ev(Statut.aPostuler, 30, creation: true), _ev(Statut.envoyee, 29), _ev(Statut.refusee, 12)],
-        'createdAt': _jours(30).toIso8601String(),
-      }),
-    ];
-
-class _FauxFirestore extends Fake implements FirebaseFirestore {}
-
-List<Candidature> _candidatures() => [for (final (id, m) in _brutes()) Candidature.fromJson(id, m)];
+List<Candidature> _candidatures() => [for (final (id, m) in candidaturesDemo()) Candidature.fromJson(id, m)];
 
 List<Override> _overrides({DonneesProfil? donnees, List<Candidature>? candidatures}) {
   final d = donnees ?? donneesDemo();
@@ -220,7 +147,7 @@ Future<void> Function(WidgetTester) _texte(String s) => (t) => _taper(t, find.te
 const _long = 'Société Européenne de Construction Aéronautique et Spatiale du Grand Sud-Ouest';
 
 List<Candidature> _candidaturesLongues() => [
-      for (final (id, m) in _brutes())
+      for (final (id, m) in candidaturesDemo())
         Candidature.fromJson(id, {
           ...m,
           'entreprise': _long,
@@ -246,7 +173,7 @@ final _scenarios = <_Scenario>[
   const _Scenario('candidatures', '/candidatures', CandidaturesScreen(), tailles: [..._base, ..._limites]),
   const _Scenario('candidature', '/candidatures/k8Qa1', CandidatureScreen(id: 'k8Qa1'), tailles: [..._base, ..._limites, 'paysage']),
   const _Scenario('nouvelle', '/candidatures/nouvelle', NouvelleCandidatureScreen(), tailles: [..._base, ..._limites]),
-  _Scenario('nouvelle_analyse', '/candidatures/nouvelle', NouvelleCandidatureScreen(analyseInitiale: Analyse.fromJson(_analyse)), tailles: [..._base, 'l600']),
+  _Scenario('nouvelle_analyse', '/candidatures/nouvelle', NouvelleCandidatureScreen(analyseInitiale: Analyse.fromJson(analyseDemo)), tailles: [..._base, 'l600']),
   const _Scenario('profil', '/profil', ProfilScreen(), tailles: [..._base, ..._limites]),
   const _Scenario('reglages', '/reglages', ReglagesScreen()),
   const _Scenario('cv', '/candidatures/k8Qa1/cv', EditeurCvScreen(candidatureId: 'k8Qa1'), tailles: [..._base, ..._limites], apercu: 'cv'),

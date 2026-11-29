@@ -16,10 +16,12 @@ import '../features/settings/reglages_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../ui/button.dart';
 import '../ui/tokens.dart';
+import '../demo/demo.dart';
 
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(Ref ref) {
     ref.listen(utilisateurProvider, (_, _) => notifyListeners());
+    if (modeDemo) demoConnecte.addListener(notifyListeners);
     ref.listen(profilProvider, (prev, next) {
       if (prev?.valueOrNull?.onboardingTermine != next.valueOrNull?.onboardingTermine || prev?.hasValue != next.hasValue) {
         notifyListeners();
@@ -41,8 +43,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(utilisateurProvider);
-      if (auth.isLoading) return null;
-      final connecte = auth.valueOrNull != null;
+      if (auth.isLoading && !modeDemo) return null;
+      final connecte = modeDemo ? demoConnecte.value : auth.valueOrNull != null;
       final chemin = state.matchedLocation;
       final publique = _routesPubliques.contains(chemin);
       if (!connecte) return publique ? null : '/connexion';

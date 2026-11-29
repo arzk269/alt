@@ -51,6 +51,14 @@ jobs:
           done
       - name: Build web
         run: flutter build web --release
+      - name: Build démo (sans Firebase, données fictives)
+        run: |
+          flutter build web --release --dart-define=DEMO=true --no-web-resources-cdn
+          mkdir -p apercus/demo
+          cp -r build/web/. apercus/demo/
+          sed -i 's#<base href="/">##' apercus/demo/index.html
+          find apercus/demo -type f | wc -l
+          du -sh apercus/demo
       - name: Publier les aperçus
         if: always() && hashFiles('apercus/**') != ''
         run: |

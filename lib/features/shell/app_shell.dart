@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/repository.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import '../../ui/photo.dart';
 
 class _Dest {
   const _Dest(this.chemin, this.label, this.icon);
@@ -370,7 +371,7 @@ class _Avatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
       child: url != null
-          ? Image.network(url!, width: 30, height: 30, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initiales())
+          ? imagePhoto(url!, largeur: 30, hauteur: 30, erreur: _initiales)
           : _initiales(),
     );
   }

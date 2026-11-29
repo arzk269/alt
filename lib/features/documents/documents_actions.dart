@@ -10,11 +10,14 @@ import '../../ui/toast.dart';
 import 'cv_builder.dart';
 import 'pdf/cv_pdf.dart';
 import 'pdf/lm_pdf.dart';
+import '../../demo/demo.dart';
 
 Future<Uint8List?> chargerPhoto(WidgetRef ref) async {
   final uid = ref.read(uidProvider);
   final profil = ref.read(profilProvider).valueOrNull;
   if (uid == null || profil?.photoUrl == null) return null;
+  final enLigne = octetsDataUri(profil!.photoUrl);
+  if (enLigne != null) return enLigne;
   try {
     return await FirebaseStorage.instance.ref('profils/$uid/photo').getData(6 * 1024 * 1024);
   } catch (_) {

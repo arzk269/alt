@@ -11,9 +11,13 @@ import '../firebase_options.dart';
 const utiliserEmulateurs = bool.fromEnvironment('USE_EMULATORS');
 const regionFunctions = 'europe-west1';
 
-Future<void> bootstrap() async {
+Future<void> preparerLocale() async {
   Intl.defaultLocale = 'fr_FR';
   await initializeDateFormatting('fr_FR');
+}
+
+Future<void> bootstrap() async {
+  await preparerLocale();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   if (utiliserEmulateurs) {
     await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);

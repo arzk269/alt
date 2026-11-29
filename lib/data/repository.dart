@@ -27,34 +27,34 @@ Stream<List<T>> _vide<T>() => Stream.value(<T>[]);
 final profilProvider = StreamProvider<Profil?>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return Stream.value(null);
-  return repo.userDoc.snapshots().map((d) => d.exists ? Profil.fromJson(d.id, d.data() ?? {}) : null);
+  return repo.suivreProfil().map((m) => m == null ? null : Profil.fromJson(repo.uid, m));
 });
 
 final formationsProvider = StreamProvider<List<Formation>>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return _vide();
-  return repo.col('formations').snapshots().map((s) => s.docs.map((d) => Formation.fromJson(d.id, d.data())).toList()
+  return repo.suivreCollection('formations').map((docs) => docs.map((d) => Formation.fromJson(d.$1, d.$2)).toList()
     ..sort((a, b) => (b.dateDebut ?? DateTime(1900)).compareTo(a.dateDebut ?? DateTime(1900))));
 });
 
 final experiencesProvider = StreamProvider<List<Experience>>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return _vide();
-  return repo.col('experiences').snapshots().map((s) => s.docs.map((d) => Experience.fromJson(d.id, d.data())).toList()
+  return repo.suivreCollection('experiences').map((docs) => docs.map((d) => Experience.fromJson(d.$1, d.$2)).toList()
     ..sort((a, b) => (b.dateDebut ?? DateTime(1900)).compareTo(a.dateDebut ?? DateTime(1900))));
 });
 
 final projetsProvider = StreamProvider<List<Projet>>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return _vide();
-  return repo.col('projets').snapshots().map((s) => s.docs.map((d) => Projet.fromJson(d.id, d.data())).toList()
+  return repo.suivreCollection('projets').map((docs) => docs.map((d) => Projet.fromJson(d.$1, d.$2)).toList()
     ..sort((a, b) => (b.dateDebut ?? DateTime(1900)).compareTo(a.dateDebut ?? DateTime(1900))));
 });
 
 final engagementsProvider = StreamProvider<List<Engagement>>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return _vide();
-  return repo.col('engagements').snapshots().map((s) => s.docs.map((d) => Engagement.fromJson(d.id, d.data())).toList()
+  return repo.suivreCollection('engagements').map((docs) => docs.map((d) => Engagement.fromJson(d.$1, d.$2)).toList()
     ..sort((a, b) => (b.dateDebut ?? DateTime(1900)).compareTo(a.dateDebut ?? DateTime(1900))));
 });
 
@@ -76,32 +76,32 @@ final donneesProfilProvider = Provider<AsyncValue<DonneesProfil>>((ref) {
 final candidaturesProvider = StreamProvider<List<Candidature>>((ref) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return _vide();
-  return repo.col('candidatures').snapshots().map((s) => s.docs.map((d) => Candidature.fromJson(d.id, d.data())).toList()
+  return repo.suivreCollection('candidatures').map((docs) => docs.map((d) => Candidature.fromJson(d.$1, d.$2)).toList()
     ..sort((a, b) => b.derniereActivite.compareTo(a.derniereActivite)));
 });
 
 final candidatureProvider = StreamProvider.family<Candidature?, String>((ref, id) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return Stream.value(null);
-  return repo.col('candidatures').doc(id).snapshots().map((d) => d.exists ? Candidature.fromJson(d.id, d.data() ?? {}) : null);
+  return repo.suivreCandidature(id).map((m) => m == null ? null : Candidature.fromJson(id, m));
 });
 
 final cvContenuProvider = StreamProvider.family<CvContenu?, String>((ref, id) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return Stream.value(null);
-  return repo.documents(id).doc('cv').snapshots().map((d) => d.exists ? CvContenu.fromJson(d.data() ?? {}) : null);
+  return repo.suivreDocument(id, 'cv').map((m) => m == null ? null : CvContenu.fromJson(m));
 });
 
 final lettreProvider = StreamProvider.family<LettreMotivation?, String>((ref, id) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return Stream.value(null);
-  return repo.documents(id).doc('lm').snapshots().map((d) => d.exists ? LettreMotivation.fromJson(d.data() ?? {}) : null);
+  return repo.suivreDocument(id, 'lm').map((m) => m == null ? null : LettreMotivation.fromJson(m));
 });
 
 final cvEnvoyeProvider = StreamProvider.family<CvData?, String>((ref, id) {
   final repo = ref.watch(repositoryProvider);
   if (repo == null) return Stream.value(null);
-  return repo.documents(id).doc('cv_envoye').snapshots().map((d) => d.exists ? CvData.fromJson(d.data() ?? {}) : null);
+  return repo.suivreDocument(id, 'cv_envoye').map((m) => m == null ? null : CvData.fromJson(m));
 });
 
 final usageProvider = StreamProvider<({int analyses, int generations, int limite})>((ref) {
@@ -109,8 +109,7 @@ final usageProvider = StreamProvider<({int analyses, int generations, int limite
   if (repo == null) return Stream.value((analyses: 0, generations: 0, limite: 30));
   final mois = DateTime.now();
   final cle = '${mois.year}-${mois.month.toString().padLeft(2, '0')}';
-  return repo.userDoc.collection('prive').doc('usage').snapshots().map((d) {
-    final m = d.data() ?? {};
+  return repo.suivreUsage().map((m) {
     final courant = m['mois'] == cle;
     return (
       analyses: courant ? intOf(m, 'analyses') : 0,
@@ -128,6 +127,37 @@ class JalonRepository {
   DocumentReference<Json> get userDoc => db.collection('users').doc(uid);
   CollectionReference<Json> col(String nom) => userDoc.collection(nom);
   CollectionReference<Json> documents(String candidatureId) => col('candidatures').doc(candidatureId).collection('documents');
+
+  Stream<Json?> suivreProfil() => userDoc.snapshots().map((d) => d.exists ? (d.data() ?? {}) : null);
+  Stream<List<(String, Json)>> suivreCollection(String nom) => col(nom).snapshots().map((s) => [for (final d in s.docs) (d.id, d.data())]);
+  Stream<Json?> suivreCandidature(String id) => col('candidatures').doc(id).snapshots().map((d) => d.exists ? (d.data() ?? {}) : null);
+  Stream<Json?> suivreDocument(String candidatureId, String nom) => documents(candidatureId).doc(nom).snapshots().map((d) => d.exists ? (d.data() ?? {}) : null);
+  Stream<Json> suivreUsage() => userDoc.collection('prive').doc('usage').snapshots().map((d) => d.data() ?? {});
+
+  /// Toutes les données du compte, pour l'export RGPD.
+  Future<Json> exporter() async {
+    Object? propre(Object? v) => switch (v) {
+          Timestamp t => t.toDate().toIso8601String(),
+          DateTime d => d.toIso8601String(),
+          Map m => {for (final e in m.entries) '${e.key}': propre(e.value)},
+          List l => l.map(propre).toList(),
+          _ => v,
+        };
+    Future<List<Json>> collection(String nom) async => [for (final (id, m) in await suivreCollection(nom).first) {'id': id, ...(propre(m) as Json)}];
+    final candidatures = await collection('candidatures');
+    for (final c in candidatures) {
+      c['documents'] = {
+        for (final nom in ['cv', 'lm', 'cv_envoye'])
+          if (await suivreDocument(c['id'] as String, nom).first case final m?) nom: propre(m),
+      };
+    }
+    return {
+      'exporteLe': DateTime.now().toIso8601String(),
+      'profil': propre(await suivreProfil().first),
+      for (final nom in ['formations', 'experiences', 'projets', 'engagements']) nom: await collection(nom),
+      'candidatures': candidatures,
+    };
+  }
 
   Future<void> creerProfilSiAbsent({required String email, String prenom = '', String nom = ''}) async {
     final snap = await userDoc.get();

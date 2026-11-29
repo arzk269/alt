@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,8 @@ import '../documents/cv_builder.dart';
 import 'completude.dart';
 import 'profil_forms.dart';
 import 'profil_import.dart';
+import '../../demo/demo.dart';
+import '../../ui/photo.dart';
 
 class ProfilScreen extends ConsumerStatefulWidget {
   const ProfilScreen({super.key});
@@ -661,6 +665,11 @@ class _IdentiteState extends ConsumerState<_Identite> {
     setState(() => _photoEnCours = true);
     try {
       final uid = ref.read(uidProvider)!;
+      if (modeDemo) {
+        await ref.read(repositoryProvider)!.majProfil({'photoUrl': 'data:image/jpeg;base64,${base64Encode(octets)}'});
+        toastSucces('Photo mise à jour.');
+        return;
+      }
       final type = fichier.mimeType ?? (fichier.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
       final refPhoto = FirebaseStorage.instance.ref('profils/$uid/photo');
       await refPhoto.putData(octets, SettableMetadata(contentType: type, cacheControl: 'public,max-age=300'));
@@ -676,7 +685,7 @@ class _IdentiteState extends ConsumerState<_Identite> {
 
   Future<void> _retirerPhoto() async {
     final uid = ref.read(uidProvider)!;
-    await FirebaseStorage.instance.ref('profils/$uid/photo').delete().catchError((_) {});
+    if (!modeDemo) await FirebaseStorage.instance.ref('profils/$uid/photo').delete().catchError((_) {});
     await ref.read(repositoryProvider)!.majProfil({'photoUrl': null});
     toast('Photo retirée.');
   }
@@ -700,7 +709,7 @@ class _IdentiteState extends ConsumerState<_Identite> {
           child: _photoEnCours
               ? const JSpinner()
               : (p.photoUrl != null
-                  ? Image.network(p.photoUrl!, fit: BoxFit.cover, width: 64, height: 80, errorBuilder: (_, _, _) => Text(p.initiales, style: JText.monoValue))
+                  ? imagePhoto(p.photoUrl!, largeur: 64, hauteur: 80, erreur: () => Text(p.initiales, style: JText.monoValue))
                   : Text(p.initiales.isEmpty ? '?' : p.initiales, style: JText.monoValue.copyWith(color: JColors.gris))),
         ),
         const SizedBox(width: 16),

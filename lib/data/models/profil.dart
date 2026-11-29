@@ -306,6 +306,31 @@ class Profil {
   String get initiales => '${prenom.isNotEmpty ? prenom[0] : ''}${nom.isNotEmpty ? nom[0] : ''}'.toUpperCase();
   List<Recherche> get recherchesActives => recherches.where((r) => r.active).toList();
 
+  Json toJson() => {
+        'prenom': prenom,
+        'nom': nom,
+        'emailCompte': emailCompte,
+        'emailCv': emailCv,
+        'telephone': telephone,
+        'ville': ville,
+        'linkedin': linkedin,
+        'siteWeb': siteWeb,
+        'photoUrl': photoUrl,
+        'titre': titre,
+        'accroche': accroche,
+        'recherches': recherches.map((e) => e.toJson()).toList(),
+        'competences': competences.map((e) => e.toJson()).toList(),
+        'langues': langues.map((e) => e.toJson()).toList(),
+        'certifications': certifications.map((e) => e.toJson()).toList(),
+        'permis': permis,
+        'vehicule': vehicule,
+        'interets': interets.map((e) => e.toJson()).toList(),
+        'distinctions': distinctions.map((e) => e.toJson()).toList(),
+        'onboardingTermine': onboardingTermine,
+        'templateCv': templateCv,
+        if (cvGeneral != null) 'cvGeneral': cvGeneral!.toJson(),
+      };
+
   factory Profil.fromJson(String uid, Json m) => Profil(
         uid: uid,
         prenom: str(m, 'prenom'),

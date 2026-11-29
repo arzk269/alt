@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/telechargement.dart';
 import '../../data/functions.dart';
-import '../../data/json.dart';
 import '../../data/repository.dart';
 import '../../ui/button.dart';
 import '../../ui/controls.dart';
@@ -19,6 +17,7 @@ import '../../ui/layout.dart';
 import '../../ui/modal.dart';
 import '../../ui/toast.dart';
 import '../../ui/tokens.dart';
+import '../../demo/demo.dart';
 import '../auth/legal.dart';
 
 class ReglagesScreen extends ConsumerWidget {
@@ -54,8 +53,8 @@ class _CompteState extends ConsumerState<_Compte> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(utilisateurProvider).valueOrNull;
-    final email = user?.email ?? '';
-    final verifie = user?.emailVerified ?? false;
+    final email = modeDemo ? (ref.watch(profilProvider).valueOrNull?.emailCompte ?? '') : (user?.email ?? '');
+    final verifie = modeDemo || (user?.emailVerified ?? false);
 
     return JPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -103,6 +102,10 @@ class _CompteState extends ConsumerState<_Compte> {
             onPressed: email.isEmpty
                 ? null
                 : () async {
+                    if (modeDemo) {
+                      toast('Démo : aucun email n\'est envoyé.');
+                      return;
+                    }
                     setState(() => _envoiMdp = true);
                     try {
                       await ref.read(authProvider).sendPasswordResetEmail(email: email);
@@ -123,6 +126,11 @@ class _CompteState extends ConsumerState<_Compte> {
             icon: JIcons.deconnexion,
             size: JButtonSize.small,
             onPressed: () async {
+              if (modeDemo) {
+                demoConnecte.value = false;
+                if (context.mounted) context.go('/connexion');
+                return;
+              }
               await ref.read(authProvider).signOut();
               if (context.mounted) context.go('/connexion');
             },
@@ -183,30 +191,7 @@ class _DonneesState extends ConsumerState<_Donnees> {
     if (repo == null) return;
     setState(() => _export = true);
     try {
-      Object? propre(Object? v) => switch (v) {
-            Timestamp t => t.toDate().toIso8601String(),
-            Map m => {for (final e in m.entries) '${e.key}': propre(e.value)},
-            List l => l.map(propre).toList(),
-            _ => v,
-          };
-      Future<List<Json>> collection(CollectionReference<Json> c) async => [
-            for (final d in (await c.get()).docs) {'id': d.id, ...(propre(d.data()) as Json)},
-          ];
-
-      final profil = (await repo.userDoc.get()).data() ?? {};
-      final candidatures = await collection(repo.col('candidatures'));
-      for (final c in candidatures) {
-        c['documents'] = await collection(repo.documents(c['id'] as String));
-      }
-      final export = {
-        'exporteLe': DateTime.now().toIso8601String(),
-        'profil': propre(profil),
-        'formations': await collection(repo.col('formations')),
-        'experiences': await collection(repo.col('experiences')),
-        'projets': await collection(repo.col('projets')),
-        'engagements': await collection(repo.col('engagements')),
-        'candidatures': candidatures,
-      };
+      final export = await repo.exporter();
       final octets = Uint8List.fromList(utf8.encode(const JsonEncoder.withIndent('  ').convert(export)));
       telechargerFichier(octets, 'jalon-export-${DateTime.now().toIso8601String().substring(0, 10)}.json', 'application/json');
     } catch (_) {
