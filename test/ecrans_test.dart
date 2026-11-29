@@ -262,7 +262,7 @@ final _scenarios = <_Scenario>[
   _Scenario('candidature_longue', '/candidatures/k8Qa1', const CandidatureScreen(id: 'k8Qa1'), overrides: () => _overrides(candidatures: _candidaturesLongues())),
   _Scenario('accueil_long', '/accueil', const DashboardScreen(), tailles: ['ordinateur', 'telephone'], overrides: () => _overrides(candidatures: _candidaturesLongues())),
   // Modales, menus et confirmations, à la vraie hauteur d'écran.
-  for (final i in [0, 1, 3, 5, 7, 9])
+  for (final i in [0, 1, 3, 5, 6, 7])
     _Scenario('modale_profil_$i', '/profil', const ProfilScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: _crayon(i)),
   _Scenario('modale_ajout', '/candidatures', const CandidaturesScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: _texte('Ajouter manuellement')),
   _Scenario('modale_infos', '/candidatures/k8Qa1', const CandidatureScreen(id: 'k8Qa1'), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: (t) => _taper(t, find.byTooltip('Modifier').first)),

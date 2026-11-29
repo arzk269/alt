@@ -96,7 +96,8 @@ class _Sidebar extends ConsumerWidget {
       width: 236,
       color: JColors.surface,
       padding: const EdgeInsets.fromLTRB(14, 22, 14, 14),
-      child: Column(
+      child: _Defilant(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: _Logo()),
@@ -144,6 +145,7 @@ class _Sidebar extends ConsumerWidget {
             ),
         ],
       ),
+    ),
     );
   }
 }
@@ -158,7 +160,8 @@ class _Rail extends StatelessWidget {
       width: 68,
       color: JColors.surface,
       padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Column(children: [
+      child: _Defilant(
+        child: Column(children: [
         const _Logo(compact: true),
         const SizedBox(height: 24),
         Tooltip(
@@ -171,6 +174,7 @@ class _Rail extends StatelessWidget {
         const Spacer(),
         Tooltip(message: 'Réglages', child: _RailBouton(icon: JIcons.reglages, actif: actif == 4, onTap: () => context.go('/reglages'))),
       ]),
+      ),
     );
   }
 }
@@ -372,4 +376,23 @@ class _Avatar extends StatelessWidget {
   }
 
   Widget _initiales() => Text(initiales, style: const TextStyle(fontFamily: JText.mono, fontSize: 11, color: Colors.white, fontWeight: FontWeight.w500));
+}
+
+/// Colonne qui garde ses espaces flexibles quand il y a de la place
+/// et défile quand la fenêtre est trop basse (téléphone en paysage).
+class _Defilant extends StatelessWidget {
+  const _Defilant({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight),
+          child: IntrinsicHeight(child: child),
+        ),
+      ),
+    );
+  }
 }

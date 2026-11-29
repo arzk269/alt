@@ -306,18 +306,20 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
           }),
           if (_erreur != null) ...[const SizedBox(height: 14), _Alerte(texte: _erreur!)],
           const SizedBox(height: 20),
-          Flex(
-            direction: tel ? Axis.vertical : Axis.horizontal,
-            crossAxisAlignment: tel ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
-            children: [
+          if (tel)
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               JButton(label: 'Générer le CV et la lettre', icon: JIcons.fichier, size: JButtonSize.large, onPressed: _generer),
-              SizedBox(width: 10, height: tel ? 10 : 0),
+              const SizedBox(height: 10),
               JButton.secondary(label: 'Enregistrer sans documents', onPressed: _enregistrerSansDocuments),
-              if (!tel) const Spacer(),
-              SizedBox(height: tel ? 6 : 0),
+              const SizedBox(height: 6),
               JButton.ghost(label: 'Analyser une autre offre', onPressed: _recommencer),
-            ],
-          ),
+            ])
+          else
+            Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              JButton(label: 'Générer le CV et la lettre', icon: JIcons.fichier, size: JButtonSize.large, onPressed: _generer),
+              JButton.secondary(label: 'Enregistrer sans documents', onPressed: _enregistrerSansDocuments),
+              JButton.ghost(label: 'Analyser une autre offre', onPressed: _recommencer),
+            ]),
         ]),
       ),
     ]);
