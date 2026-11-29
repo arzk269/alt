@@ -1,0 +1,48 @@
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+abstract final class JIcons {
+  static const IconData accueil = LucideIcons.layoutDashboard;
+  static const IconData suivi = LucideIcons.listChecks;
+  static const IconData nouvelle = LucideIcons.plus;
+  static const IconData profil = LucideIcons.user;
+  static const IconData reglages = LucideIcons.settings;
+  static const IconData deconnexion = LucideIcons.logOut;
+  static const IconData recherche = LucideIcons.search;
+  static const IconData fermer = LucideIcons.x;
+  static const IconData valider = LucideIcons.check;
+  static const IconData modifier = LucideIcons.pencil;
+  static const IconData supprimer = LucideIcons.trash2;
+  static const IconData telecharger = LucideIcons.download;
+  static const IconData copier = LucideIcons.copy;
+  static const IconData lien = LucideIcons.externalLink;
+  static const IconData email = LucideIcons.mail;
+  static const IconData calendrier = LucideIcons.calendar;
+  static const IconData basculeBas = LucideIcons.chevronDown;
+  static const IconData droite = LucideIcons.chevronRight;
+  static const IconData gauche = LucideIcons.chevronLeft;
+  static const IconData flecheDroite = LucideIcons.arrowRight;
+  static const IconData flecheGauche = LucideIcons.arrowLeft;
+  static const IconData flecheHaut = LucideIcons.arrowUp;
+  static const IconData flecheBas = LucideIcons.arrowDown;
+  static const IconData fichier = LucideIcons.fileText;
+  static const IconData mallette = LucideIcons.briefcase;
+  static const IconData diplome = LucideIcons.graduationCap;
+  static const IconData drapeau = LucideIcons.flag;
+  static const IconData info = LucideIcons.info;
+  static const IconData oeil = LucideIcons.eye;
+  static const IconData oeilBarre = LucideIcons.eyeOff;
+  static const IconData annuler = LucideIcons.rotateCcw;
+  static const IconData photo = LucideIcons.camera;
+  static const IconData horloge = LucideIcons.clock;
+  static const IconData menu = LucideIcons.menu;
+  static const IconData plusDActions = LucideIcons.ellipsis;
+  static const IconData relance = LucideIcons.bellRing;
+  static const IconData note = LucideIcons.stickyNote;
+  static const IconData regle = LucideIcons.ruler;
+  static const IconData equipe = LucideIcons.users;
+  static const IconData epingle = LucideIcons.mapPin;
+  static const IconData telephone = LucideIcons.phone;
+  static const IconData bouclier = LucideIcons.shieldCheck;
+  static const IconData export = LucideIcons.fileDown;
+}

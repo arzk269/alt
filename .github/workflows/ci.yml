@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: Analyse
+        run: flutter analyze --no-fatal-infos
+      - name: Tests
+        run: flutter test --reporter expanded
+      - name: Vérification ATS des PDF générés
+        if: hashFiles('tool/ats_check.py') != ''
+        run: |
+          sudo apt-get install -y -qq poppler-utils > /dev/null
+          pip install -q pdfminer.six pypdf
+          python3 tool/ats_check.py build/test_pdfs
+      - name: Build web
+        run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdfs
+          path: build/test_pdfs
+          if-no-files-found: ignore
+
+  functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
