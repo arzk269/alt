@@ -34,10 +34,12 @@ jobs:
           sudo apt-get install -y -qq poppler-utils > /dev/null
           pip install -q pdfminer.six pypdf
           python3 tool/ats_check.py build/test_pdfs
-      - name: Aperçus des PDF
-        if: always() && hashFiles('build/test_pdfs/*.pdf') != ''
+      - name: Aperçus des PDF et des écrans
+        if: always()
         run: |
           mkdir -p apercus/pdf
+          if [ -d build/ecrans ]; then cp -r build/ecrans apercus/; fi
+          shopt -s nullglob
           for f in build/test_pdfs/*.pdf; do
             n=$(basename "$f" .pdf)
             cp "$f" apercus/pdf/
