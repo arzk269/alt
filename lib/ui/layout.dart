@@ -67,44 +67,41 @@ class JCartouche extends StatelessWidget {
   Widget build(BuildContext context) {
     final telephone = context.estTelephone;
     final titreW = Text(titre, style: telephone ? JText.h2.copyWith(fontSize: 20) : JText.h1);
-    final meta = Row(
-      mainAxisSize: MainAxisSize.min,
+    final meta = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 4,
       children: [
         if (reference != null) Text(reference!, style: JText.monoSmall),
         if (reference != null && etat != null) Container(width: 1, height: 12, margin: const EdgeInsets.symmetric(horizontal: 10), color: JColors.traitFort),
         if (etat != null) etat!,
       ],
     );
+    final entete = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (retour != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: retour),
+        titreW,
+        if (reference != null || etat != null) Padding(padding: const EdgeInsets.only(top: 6), child: meta),
+      ],
+    );
+    final boutons = Wrap(spacing: 8, runSpacing: 8, children: actions);
     return Container(
       padding: const EdgeInsets.only(bottom: 14),
       margin: const EdgeInsets.only(bottom: 24),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JColors.encre, width: 1))),
-      child: telephone || actions.isEmpty
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (retour != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: retour),
-                titreW,
-                if (reference != null || etat != null) Padding(padding: const EdgeInsets.only(top: 6), child: meta),
-                if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Wrap(spacing: 8, runSpacing: 8, children: actions)),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (retour != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: retour),
-                      titreW,
-                      if (reference != null || etat != null) Padding(padding: const EdgeInsets.only(top: 6), child: meta),
-                    ],
-                  ),
-                ),
-                Wrap(spacing: 8, runSpacing: 8, children: actions),
-              ],
-            ),
+      child: LayoutBuilder(builder: (context, c) {
+        final enLigne = actions.isNotEmpty && c.maxWidth >= 160.0 * actions.length + 400;
+        if (!enLigne) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            entete,
+            if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: boutons),
+          ]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [Expanded(child: entete), const SizedBox(width: 16), boutons],
+        );
+      }),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -109,11 +110,14 @@ List<Candidature> _candidatures() => [
       }),
     ];
 
+class _FauxFirestore extends Fake implements FirebaseFirestore {}
+
 List<Override> _overrides() {
   final d = donneesDemo();
   final liste = _candidatures();
   return [
     utilisateurProvider.overrideWith((_) => Stream.value(null)),
+    repositoryProvider.overrideWithValue(JalonRepository(_FauxFirestore(), 'demo')),
     profilProvider.overrideWith((_) => Stream.value(d.profil)),
     formationsProvider.overrideWith((_) => Stream.value(d.formations)),
     experiencesProvider.overrideWith((_) => Stream.value(d.experiences)),

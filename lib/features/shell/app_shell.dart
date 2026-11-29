@@ -321,19 +321,22 @@ class _BarreBas extends StatelessWidget {
       decoration: const BoxDecoration(color: JColors.surface, border: Border(top: BorderSide(color: JColors.trait))),
       child: SafeArea(
         top: false,
-        child: Row(children: [
+        child: Row(mainAxisSize: MainAxisSize.max, crossAxisAlignment: CrossAxisAlignment.start, children: [
           item(0, '/accueil', 'Accueil', JIcons.accueil),
           item(1, '/candidatures', 'Suivi', JIcons.suivi),
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => context.go('/candidatures/nouvelle'),
-              child: Center(
-                child: Container(
+              child: SizedBox(
+                height: 56,
+                child: Center(
+                  child: Container(
                   width: 48,
                   height: 40,
                   decoration: BoxDecoration(color: JColors.rouge, borderRadius: JRadius.control),
-                  child: const Icon(JIcons.nouvelle, color: Colors.white, size: 20),
+                    child: const Icon(JIcons.nouvelle, color: Colors.white, size: 20),
+                  ),
                 ),
               ),
             ),
