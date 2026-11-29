@@ -58,7 +58,7 @@ class _AuthLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _Logo(),
+                const JalonLogo(),
                 const SizedBox(height: 40),
                 Text(titre, style: JText.h1),
                 const SizedBox(height: 6),
@@ -83,8 +83,8 @@ class _AuthLayout extends StatelessWidget {
   }
 }
 
-class _Logo extends StatelessWidget {
-  const _Logo();
+class JalonLogo extends StatelessWidget {
+  const JalonLogo({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,7 @@ class _PanneauPlan extends StatelessWidget {
       child: ClipRRect(
         borderRadius: JRadius.panel,
         child: CustomPaint(
-          painter: _GrillePainter(),
+          painter: GrillePainter(),
           child: Padding(
             padding: const EdgeInsets.all(48),
             child: Column(
@@ -149,7 +149,7 @@ class _PanneauPlan extends StatelessWidget {
   }
 }
 
-class _GrillePainter extends CustomPainter {
+class GrillePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final fin = Paint()..color = const Color(0xFFF0EEE7);
@@ -163,7 +163,7 @@ class _GrillePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GrillePainter old) => false;
+  bool shouldRepaint(GrillePainter old) => false;
 }
 
 class _ReglePainter extends CustomPainter {
