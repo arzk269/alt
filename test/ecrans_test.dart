@@ -49,6 +49,8 @@ Future<void> _chargerPolices() async {
   }
 }
 
+class _FauxFirestore extends Fake implements FirebaseFirestore {}
+
 List<Candidature> _candidatures() => [for (final (id, m) in candidaturesDemo()) Candidature.fromJson(id, m)];
 
 List<Override> _overrides({DonneesProfil? donnees, List<Candidature>? candidatures}) {

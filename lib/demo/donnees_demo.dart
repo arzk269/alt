@@ -221,5 +221,4 @@ List<(String, Json)> candidaturesDemo() => [
       }),
     ];
 
-class _FauxFirestore extends Fake implements FirebaseFirestore {}
 
