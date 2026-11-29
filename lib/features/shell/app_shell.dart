@@ -224,7 +224,10 @@ class _BoutonNouvelleState extends State<_BoutonNouvelle> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
+    return Tooltip(
+      message: 'Raccourci : Alt + N',
+      waitDuration: const Duration(milliseconds: 600),
+      child: MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -238,11 +241,11 @@ class _BoutonNouvelleState extends State<_BoutonNouvelle> {
           child: Row(children: [
             const Icon(JIcons.nouvelle, size: 16, color: Colors.white),
             const SizedBox(width: 8),
-            const Expanded(child: Text('Nouvelle candidature', style: TextStyle(fontFamily: JText.sans, fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white))),
-            Text('Alt N', style: JText.monoSmall.copyWith(color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
+            const Expanded(child: Text('Nouvelle candidature', maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(fontFamily: JText.sans, fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white))),
           ]),
         ),
       ),
+    ),
     );
   }
 }

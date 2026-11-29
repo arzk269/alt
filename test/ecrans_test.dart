@@ -13,12 +13,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jalon/data/models/candidature.dart';
+import 'package:jalon/data/models/cv.dart';
 import 'package:jalon/data/repository.dart';
 import 'package:jalon/features/auth/auth_screens.dart';
 import 'package:jalon/features/candidatures/candidature_screen.dart';
 import 'package:jalon/features/candidatures/candidatures_screen.dart';
 import 'package:jalon/features/candidatures/nouvelle_candidature_screen.dart';
 import 'package:jalon/features/dashboard/dashboard_screen.dart';
+import 'package:jalon/features/documents/editeur_cv_screen.dart';
+import 'package:jalon/features/documents/editeur_lettre_screen.dart';
 import 'package:jalon/features/onboarding/onboarding_screen.dart';
 import 'package:jalon/features/profil/profil_screen.dart';
 import 'package:jalon/features/settings/reglages_screen.dart';
@@ -126,7 +129,13 @@ List<Override> _overrides() {
     candidaturesProvider.overrideWith((_) => Stream.value(liste)),
     candidatureProvider.overrideWith((ref, id) => Stream.value(liste.where((c) => c.id == id).firstOrNull)),
     cvContenuProvider.overrideWith((ref, id) => Stream.value(null)),
-    lettreProvider.overrideWith((ref, id) => Stream.value(null)),
+    lettreProvider.overrideWith(
+      (ref, id) => Stream.value(const LettreMotivation(
+        objet: 'Candidature : alternance ingénieur calcul thermomécanique',
+        destinataire: 'Madame, Monsieur,',
+        texte: 'Votre offre d\'alternance en calcul thermomécanique chez Vectral Industries a retenu mon attention, car elle porte sur le dimensionnement de pièces soumises à des chargements combinés.\n\nPendant mon stage, j\'ai automatisé le post-traitement des résultats Ansys en Python, ce qui a réduit de 3 h à 20 min la production de chaque note de calcul.\n\nJe serais ravie d\'en discuter avec vous lors d\'un entretien.',
+      )),
+    ),
     cvEnvoyeProvider.overrideWith((ref, id) => Stream.value(null)),
     usageProvider.overrideWith((_) => Stream.value((analyses: 7, generations: 4, limite: 30))),
   ];
@@ -170,6 +179,8 @@ final _ecrans = <String, (String, Widget, bool)>{
   'nouvelle': ('/candidatures/nouvelle', const NouvelleCandidatureScreen(), true),
   'profil': ('/profil', const ProfilScreen(), true),
   'reglages': ('/reglages', const ReglagesScreen(), true),
+  'cv': ('/candidatures/k8Qa1/cv', const EditeurCvScreen(candidatureId: 'k8Qa1'), true),
+  'lettre': ('/candidatures/k8Qa1/lettre', const EditeurLettreScreen(candidatureId: 'k8Qa1'), true),
 };
 
 void main() {
