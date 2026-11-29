@@ -26,7 +26,10 @@ enum _Etape { offre, analyse, documents }
 enum _Source { lien, texte }
 
 class NouvelleCandidatureScreen extends ConsumerStatefulWidget {
-  const NouvelleCandidatureScreen({super.key});
+  const NouvelleCandidatureScreen({super.key, this.analyseInitiale});
+
+  /// Permet d'ouvrir directement l'étape d'analyse (tests et reprise).
+  final Analyse? analyseInitiale;
 
   @override
   ConsumerState<NouvelleCandidatureScreen> createState() => _NouvelleCandidatureScreenState();
@@ -42,6 +45,16 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
   bool _enCours = false;
   Analyse? _analyse;
   String? _templateId;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = widget.analyseInitiale;
+    if (a != null) {
+      _analyse = a;
+      _etape = _Etape.analyse;
+    }
+  }
 
   @override
   void dispose() {

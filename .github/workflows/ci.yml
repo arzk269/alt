@@ -26,6 +26,8 @@ jobs:
       - run: flutter pub get
       - name: Analyse
         run: flutter analyze --no-fatal-infos
+      - name: Outils PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
       - name: Tests
         run: flutter test --reporter expanded
       - name: Vérification ATS des PDF générés

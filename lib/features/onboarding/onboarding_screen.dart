@@ -43,6 +43,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
+  @visibleForTesting
+  void allerEtape(int etape) => setState(() => _etape = etape);
+
   void _preremplir(Profil p) {
     if (_prerempli) return;
     _prerempli = true;

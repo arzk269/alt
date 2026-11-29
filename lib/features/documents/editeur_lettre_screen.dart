@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:printing/printing.dart';
 
 import '../../core/format.dart';
 import '../../data/functions.dart';
@@ -20,6 +19,7 @@ import '../../ui/layout.dart';
 import '../../ui/modal.dart';
 import '../../ui/toast.dart';
 import '../../ui/tokens.dart';
+import 'apercu_pdf.dart';
 import 'documents_actions.dart';
 import 'pdf/lm_pdf.dart';
 
@@ -129,10 +129,7 @@ class _EditeurLettreScreenState extends ConsumerState<EditeurLettreScreen> {
     if (profil == null || c == null) return;
     try {
       final octets = await genererLmPdf(profil: profil, lettre: _lettre, entreprise: c.entreprise);
-      final images = <Uint8List>[];
-      await for (final page in Printing.raster(octets, dpi: 144)) {
-        images.add(await page.toPng());
-      }
+      final images = await rasteriserPdf(octets);
       if (mounted) setState(() => _pages = images);
     } catch (_) {
       // Aperçu facultatif.

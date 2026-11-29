@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:printing/printing.dart';
 
 import '../../core/format.dart';
 import '../../data/models/candidature.dart';
@@ -21,6 +20,7 @@ import '../../ui/toast.dart';
 import '../../ui/tokens.dart';
 import '../candidatures/nouvelle_candidature_screen.dart' show ChoixTemplate;
 import 'cv_builder.dart';
+import 'apercu_pdf.dart';
 import 'documents_actions.dart';
 import 'pdf/cv_pdf.dart';
 import 'pdf/templates.dart';
@@ -150,10 +150,7 @@ class _EditeurCvScreenState extends ConsumerState<EditeurCvScreen> {
         _photoChargee = true;
       }
       final pdf = await genererCvPdfDetail(construireCv(d, contenu: c), photo: c.afficherPhoto ? _photo : null);
-      final images = <Uint8List>[];
-      await for (final page in Printing.raster(pdf.octets, dpi: 144)) {
-        images.add(await page.toPng());
-      }
+      final images = await rasteriserPdf(pdf.octets);
       if (!mounted || !identical(c, _c)) return;
       setState(() {
         _pages = images;
