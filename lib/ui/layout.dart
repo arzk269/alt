@@ -217,7 +217,7 @@ class JBadge extends StatelessWidget {
       decoration: BoxDecoration(color: bg, borderRadius: JRadius.small),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 5)],
-        Text(label, style: (mono ? JText.monoSmall : JText.small).copyWith(color: fg, fontSize: 12, fontWeight: FontWeight.w500)),
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1, style: (mono ? JText.monoSmall : JText.small).copyWith(color: fg, fontSize: 12, fontWeight: FontWeight.w500))),
       ]),
     );
   }
@@ -255,7 +255,7 @@ class _JTagState extends State<JTag> {
             border: Border.all(color: _hover ? JColors.traitFort : JColors.trait),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(widget.label, style: JText.body.copyWith(fontSize: 13)),
+            Flexible(child: Text(widget.label, overflow: TextOverflow.ellipsis, maxLines: 1, style: JText.body.copyWith(fontSize: 13))),
             if (widget.detail != null) Text('  ${widget.detail}', style: JText.monoSmall.copyWith(fontSize: 11.5)),
             if (widget.onRemove != null)
               Opacity(

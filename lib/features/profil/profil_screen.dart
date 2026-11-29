@@ -56,7 +56,7 @@ class _ProfilScreenState extends ConsumerState<ProfilScreen> {
         final sections = _Sections(d: d, completude: completude, cles: _cles);
         final entete = JCartouche(
           titre: 'Profil',
-          reference: 'PROFIL · ${d.profil.initiales.isEmpty ? '--' : d.profil.initiales}',
+          reference: d.profil.nomComplet.isEmpty ? 'Ta base pour chaque CV' : '${d.profil.nomComplet} · base de chaque CV',
           etat: d.profil.updatedAt != null ? Text('Modifié ${relative(d.profil.updatedAt!)} à ${heure(d.profil.updatedAt!)}', style: JText.monoSmall) : null,
           actions: [
             JButton.secondary(label: 'Importer un CV', icon: JIcons.telecharger, onPressed: () => importerCv(context, ref)),
@@ -606,7 +606,7 @@ class _CarteState extends State<_Carte> {
                 if (widget.tags.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Wrap(spacing: 6, runSpacing: 6, children: widget.tags.take(8).map((t) => JBadge(label: t, mono: true)).toList()),
+                    child: Wrap(spacing: 6, runSpacing: 6, children: widget.tags.take(8).map((t) => JBadge(label: t)).toList()),
                   ),
                 if (widget.avertissement != null)
                   Padding(
