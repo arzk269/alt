@@ -598,8 +598,8 @@ class _Alerte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = neutre ? JColors.ambre : JColors.rouge;
-    final bg = neutre ? JColors.amberPale : JColors.rougePale;
+    final fg = neutre ? JColors.ambre : JColors.danger;
+    final bg = neutre ? JColors.amberPale : JColors.dangerPale;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: bg, borderRadius: JRadius.control, border: Border(left: BorderSide(color: fg, width: 3))),

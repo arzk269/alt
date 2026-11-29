@@ -252,7 +252,7 @@ class _LigneCandidatureState extends State<_LigneCandidature> {
                 flex: 2,
                 child: c.relanceLe == null || c.statut.terminee
                     ? Text('–', style: JText.monoSmall)
-                    : Text(relative(c.relanceLe!), style: JText.monoSmall.copyWith(color: c.relanceEnRetard ? JColors.rouge : JColors.gris, fontWeight: c.relanceEnRetard ? FontWeight.w600 : null)),
+                    : Text(relative(c.relanceLe!), style: JText.monoSmall.copyWith(color: c.relanceEnRetard ? JColors.danger : JColors.gris, fontWeight: c.relanceEnRetard ? FontWeight.w600 : null)),
               ),
             Icon(JIcons.droite, size: 16, color: _hover ? JColors.encre : JColors.traitFort),
           ]),
@@ -273,7 +273,7 @@ class _CarteCandidature extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: JColors.surface, borderRadius: JRadius.panel, border: Border.all(color: c.relanceEnRetard ? JColors.rouge : JColors.trait)),
+        decoration: BoxDecoration(color: JColors.surface, borderRadius: JRadius.panel, border: Border.all(color: c.relanceEnRetard ? JColors.danger : JColors.trait)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(c.entreprise, style: JText.bodyStrong)),
@@ -287,7 +287,7 @@ class _CarteCandidature extends StatelessWidget {
             const Spacer(),
             Text(
               c.relanceEnRetard ? 'relance ${relative(c.relanceLe!)}' : relative(c.derniereActivite),
-              style: JText.monoSmall.copyWith(color: c.relanceEnRetard ? JColors.rouge : JColors.gris),
+              style: JText.monoSmall.copyWith(color: c.relanceEnRetard ? JColors.danger : JColors.gris),
             ),
           ]),
         ]),

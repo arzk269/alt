@@ -96,7 +96,7 @@ class _JButtonState extends State<JButton> {
     }
     switch (v) {
       case JButtonVariant.primary:
-        final bg = _pressed ? JColors.rougeFonce : (_hover ? const Color(0xFFA0221B) : JColors.rouge);
+        final bg = _pressed ? JColors.rougeFonce : (_hover ? JColors.primaireSurvol : JColors.primaire);
         return (bg: bg, fg: Colors.white, border: bg);
       case JButtonVariant.secondary:
         return (
@@ -110,7 +110,7 @@ class _JButtonState extends State<JButton> {
         return (
           bg: _pressed ? JColors.briquePale : (_hover ? const Color(0xFFFBF1ED) : JColors.surface),
           fg: JColors.brique,
-          border: _hover ? JColors.brique : const Color(0xFFE5C4B8),
+          border: _hover ? JColors.brique : const Color(0xFFF3C7C2),
         );
     }
   }

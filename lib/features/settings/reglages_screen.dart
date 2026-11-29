@@ -155,7 +155,7 @@ class _Utilisation extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(child: Text(libelle, style: JText.label)),
-              Text('$valeur / $limite', style: JText.monoValue.copyWith(color: valeur >= limite ? JColors.rouge : JColors.encre)),
+              Text('$valeur / $limite', style: JText.monoValue.copyWith(color: valeur >= limite ? JColors.danger : JColors.encre)),
             ]),
             const SizedBox(height: 6),
             JJalonBar(valeur: limite == 0 ? 0 : (valeur / limite).clamp(0, 1), segments: 15, hauteur: 6),
@@ -273,7 +273,7 @@ class _DonneesState extends ConsumerState<_Donnees> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Supprimer mon compte', style: JText.label.copyWith(color: JColors.rouge)),
+              Text('Supprimer mon compte', style: JText.label.copyWith(color: JColors.danger)),
               Text('Efface tout, définitivement.', style: JText.small),
             ]),
           ),

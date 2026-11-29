@@ -187,7 +187,7 @@ class _AFaire extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         JPanelHeader(
           titre: 'À faire',
-          badge: lignes.isEmpty ? null : JBadge(label: '${lignes.length}', fg: relances.any((c) => c.relanceEnRetard) ? JColors.rouge : JColors.graphite, mono: true),
+          badge: lignes.isEmpty ? null : JBadge(label: '${lignes.length}', fg: relances.any((c) => c.relanceEnRetard) ? JColors.danger : JColors.graphite, mono: true),
         ),
         if (lignes.isEmpty)
           Padding(
@@ -220,13 +220,13 @@ class _LigneAction extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
         child: Row(children: [
-          Container(width: 3, height: 34, color: urgent ? JColors.rouge : JColors.trait),
+          Container(width: 3, height: 34, color: urgent ? JColors.danger : JColors.trait),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${c.entreprise} · ${c.poste}', style: JText.bodyStrong.copyWith(fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 2),
-              Text(detail, style: JText.small.copyWith(color: urgent ? JColors.rouge : JColors.gris)),
+              Text(detail, style: JText.small.copyWith(color: urgent ? JColors.danger : JColors.gris)),
             ]),
           ),
           const SizedBox(width: 10),

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'data/repository.dart';
 import 'demo/demo.dart';
 import 'ui/tokens.dart';
 import 'ui/theme.dart';
@@ -14,6 +15,13 @@ class JalonApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // Compte sans document de profil (création interrompue) : on le crée.
+    ref.listen(profilProvider, (_, suivant) {
+      final user = ref.read(utilisateurProvider).valueOrNull;
+      if (!modeDemo && user != null && suivant.hasValue && suivant.value == null) {
+        ref.read(repositoryProvider)?.creerProfilSiAbsent(email: user.email ?? '', prenom: (user.displayName ?? '').split(' ').first);
+      }
+    });
     return MaterialApp.router(
       title: 'Jalon',
       debugShowCheckedModeBanner: false,

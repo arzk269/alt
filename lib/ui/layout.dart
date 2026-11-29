@@ -16,7 +16,7 @@ class JPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: p,
-      decoration: BoxDecoration(color: color, borderRadius: JRadius.panel, border: Border.all(color: borderColor)),
+      decoration: BoxDecoration(color: color, borderRadius: JRadius.panel, border: Border.all(color: borderColor), boxShadow: const [BoxShadow(color: Color(0x0A14152B), blurRadius: 6, offset: Offset(0, 2))]),
       child: child,
     );
   }
@@ -88,7 +88,7 @@ class JCartouche extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(bottom: 14),
       margin: const EdgeInsets.only(bottom: 24),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JColors.encre, width: 1))),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: JColors.trait, width: 1))),
       child: LayoutBuilder(builder: (context, c) {
         final enLigne = actions.isNotEmpty && c.maxWidth >= 160.0 * actions.length + 400;
         if (!enLigne) {
@@ -154,7 +154,13 @@ class JEmptyState extends StatelessWidget {
       ),
       child: Column(
         children: [
-          dessin ?? const SizedBox(width: 120, height: 64, child: CustomPaint(painter: JalonDessin())),
+          dessin ??
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(color: JColors.primairePale, borderRadius: BorderRadius.circular(16)),
+                child: const Icon(JIcons.cible, size: 24, color: JColors.primaire),
+              ),
           const SizedBox(height: 16),
           Text(titre, style: JText.h3, textAlign: TextAlign.center),
           const SizedBox(height: 6),
@@ -169,39 +175,6 @@ class JEmptyState extends StatelessWidget {
   }
 }
 
-class JalonDessin extends CustomPainter {
-  const JalonDessin({this.jalons = 3, this.couleur = JColors.rouge});
-  final int jalons;
-  final Color couleur;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final trait = Paint()
-      ..color = JColors.encre
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
-    final y = size.height - 8;
-    canvas.drawLine(Offset(0, y), Offset(size.width, y), trait);
-    for (var i = 0; i <= 20; i++) {
-      final x = size.width * i / 20;
-      canvas.drawLine(Offset(x, y), Offset(x, y + (i % 5 == 0 ? 6 : 3)), trait..strokeWidth = 0.8);
-    }
-    for (var j = 0; j < jalons; j++) {
-      final x = size.width * (0.2 + 0.3 * j);
-      final h = size.height - 16;
-      const segments = 5;
-      for (var k = 0; k < segments; k++) {
-        final r = Rect.fromLTWH(x - 2, y - h + k * h / segments, 4, h / segments);
-        canvas.drawRect(r, Paint()..color = k.isEven ? couleur : Colors.white);
-      }
-      canvas.drawRect(Rect.fromLTWH(x - 2, y - h, 4, h), trait..strokeWidth = 0.8);
-    }
-  }
-
-  @override
-  bool shouldRepaint(JalonDessin old) => old.jalons != jalons || old.couleur != couleur;
-}
-
 class JBadge extends StatelessWidget {
   const JBadge({super.key, required this.label, this.fg = JColors.graphite, this.bg = JColors.surfaceAlt, this.icon, this.mono = false});
   final String label;
@@ -213,8 +186,8 @@ class JBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: JRadius.small),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 5)],
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1, style: (mono ? JText.monoSmall : JText.small).copyWith(color: fg, fontSize: 12, fontWeight: FontWeight.w500))),
@@ -335,7 +308,7 @@ class JMonoLabel extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: JText.monoLabel.copyWith(color: color));
+  Widget build(BuildContext context) => Text(text, style: JText.monoLabel.copyWith(color: color));
 }
 
 class JKeyValue extends StatelessWidget {

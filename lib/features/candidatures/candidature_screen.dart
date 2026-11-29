@@ -75,7 +75,7 @@ class _Contenu extends ConsumerWidget {
         JCartouche(
           retour: JLink(label: '← Candidatures', onTap: () => context.go('/candidatures'), style: JText.small.copyWith(fontSize: 13)),
           titre: c.entreprise,
-          reference: 'CAND-${c.id.substring(0, 4).toUpperCase()} · ${c.poste}',
+          reference: c.poste,
           etat: PastilleStatut(statut: c.statut, type: c.type),
           actions: [
             if (c.lien.isNotEmpty) JButton.secondary(label: 'Ouvrir l\'offre', icon: JIcons.lien, onPressed: () => launchUrl(Uri.parse(c.lien))),
@@ -263,95 +263,60 @@ class _Regle extends StatelessWidget {
   Widget build(BuildContext context) {
     final events = c.historique;
     if (events.isEmpty) return const SizedBox.shrink();
-    return SizedBox(height: 92, width: double.infinity, child: CustomPaint(painter: _ReglePainter(c)));
+    final etapes = <({String titre, String date, Color couleur, bool plein})>[
+      for (final e in events)
+        (
+          titre: e.creation ? 'Créée' : e.statut.libelle(c.type),
+          date: dateCourte(e.date),
+          couleur: e.statut == Statut.refusee ? JColors.danger : (e.statut == Statut.signee ? JColors.vert : JColors.primaire),
+          plein: true,
+        ),
+      if (c.relanceLe != null && !c.statut.terminee)
+        (
+          titre: c.relanceEnRetard ? 'Relance en retard' : 'Relance prévue',
+          date: dateCourte(c.relanceLe!),
+          couleur: c.relanceEnRetard ? JColors.danger : JColors.ambre,
+          plein: false,
+        ),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (i, e) in etapes.indexed)
+          SizedBox(
+            width: 128,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: e.plein ? e.couleur : JColors.surface,
+                    border: Border.all(color: e.couleur, width: 2),
+                  ),
+                ),
+                if (i < etapes.length - 1)
+                  Expanded(
+                    child: Container(
+                      height: 2,
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      color: etapes[i + 1].plein ? JColors.primaire.withValues(alpha: 0.35) : JColors.trait,
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Text(e.titre, style: JText.label.copyWith(color: e.plein ? JColors.encre : e.couleur), maxLines: 2),
+              ),
+              const SizedBox(height: 2),
+              Text(e.date, style: JText.monoSmall),
+            ]),
+          ),
+      ]),
+    );
   }
-}
-
-class _ReglePainter extends CustomPainter {
-  _ReglePainter(this.c);
-  final Candidature c;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final events = c.historique;
-    final debut = DateTime(events.first.date.year, events.first.date.month, events.first.date.day);
-    final now = DateTime.now();
-    var fin = DateTime(now.year, now.month, now.day);
-    if (c.relanceLe != null && !c.statut.terminee && c.relanceLe!.isAfter(fin)) fin = DateTime(c.relanceLe!.year, c.relanceLe!.month, c.relanceLe!.day);
-    final jours = fin.difference(debut).inDays.clamp(7, 400);
-    const gauche = 4.0;
-    final droite = size.width - 4;
-    final y = size.height - 18;
-    double xDe(DateTime d) => gauche + (droite - gauche) * (DateTime(d.year, d.month, d.day).difference(debut).inDays / jours).clamp(0.0, 1.0);
-
-    final encre = Paint()
-      ..color = JColors.encre
-      ..strokeWidth = 1;
-    canvas.drawLine(Offset(gauche, y), Offset(droite, y), encre);
-    final pas = jours > 120 ? 7 : 1;
-    for (var j = 0; j <= jours; j += pas) {
-      final x = gauche + (droite - gauche) * j / jours;
-      final date = debut.add(Duration(days: j));
-      final grand = pas == 1 ? date.weekday == DateTime.monday : date.day <= 7;
-      canvas.drawLine(Offset(x, y), Offset(x, y + (grand ? 6 : 3)), Paint()
-        ..color = JColors.graphite
-        ..strokeWidth = 0.6);
-    }
-
-    final xAuj = xDe(now);
-    canvas.drawLine(Offset(xAuj, y - 60), Offset(xAuj, y + 8), Paint()
-      ..color = JColors.traitFort
-      ..strokeWidth = 1);
-    _texte(canvas, 'AUJ.', Offset(xAuj - 12, y + 9), JColors.gris);
-
-    final etiquettes = <(String, double, double, Color)>[];
-    if (c.relanceLe != null && !c.statut.terminee) {
-      final xr = xDe(c.relanceLe!);
-      final couleur = c.relanceEnRetard ? JColors.rouge : JColors.ambre;
-      final p = Paint()
-        ..color = couleur
-        ..strokeWidth = 1;
-      for (var yy = y - 44; yy < y; yy += 5) {
-        canvas.drawLine(Offset(xr, yy), Offset(xr, yy + 2.5), p);
-      }
-      etiquettes.add(('RELANCE', xr, y - 46, couleur));
-    }
-
-    var dernierX = -100.0;
-    var niveau = 0;
-    for (final e in events) {
-      final x = xDe(e.date);
-      niveau = (x - dernierX < 70) ? (niveau + 1) % 3 : 0;
-      dernierX = x;
-      final h = 22.0 + niveau * 13;
-      const seg = 4;
-      final couleur = e.creation ? JColors.grisClair : (e.statut == Statut.refusee ? JColors.brique : JColors.rouge);
-      for (var k = 0; k < seg; k++) {
-        canvas.drawRect(Rect.fromLTWH(x - 2, y - h + k * h / seg, 4, h / seg), Paint()..color = k.isEven ? couleur : Colors.white);
-      }
-      canvas.drawRect(Rect.fromLTWH(x - 2, y - h, 4, h), Paint()
-        ..style = PaintingStyle.stroke
-        ..color = JColors.encre
-        ..strokeWidth = 0.6);
-      etiquettes.add(((e.creation ? 'Créée' : e.statut.libelle(c.type)).toUpperCase(), x, y - h - 1, JColors.encre));
-    }
-
-    // Étiquettes en dernier, sur fond papier, basculées à gauche près du bord droit.
-    for (final (t, x, yy, couleur) in etiquettes) {
-      final tp = TextPainter(text: TextSpan(text: t, style: JText.monoLabel.copyWith(fontSize: 9.5, color: couleur)), textDirection: TextDirection.ltr)..layout();
-      final gaucheEtiquette = x + 5 + tp.width > droite ? x - 5 - tp.width : x + 5;
-      canvas.drawRect(Rect.fromLTWH(gaucheEtiquette - 2, yy - 1, tp.width + 4, tp.height + 2), Paint()..color = JColors.surface);
-      tp.paint(canvas, Offset(gaucheEtiquette, yy));
-    }
-  }
-
-  void _texte(Canvas canvas, String t, Offset o, Color couleur) {
-    final tp = TextPainter(text: TextSpan(text: t, style: JText.monoLabel.copyWith(fontSize: 9.5, color: couleur)), textDirection: TextDirection.ltr)..layout();
-    tp.paint(canvas, o);
-  }
-
-  @override
-  bool shouldRepaint(_ReglePainter old) => old.c != c;
 }
 
 class _PanneauDocuments extends ConsumerWidget {
@@ -658,7 +623,7 @@ class _PanneauInfos extends ConsumerWidget {
               c.statut.terminee
                   ? 'Pas de relance : candidature terminée.'
                   : (c.relanceLe == null ? 'Aucune relance prévue.' : 'Relance ${relative(c.relanceLe!)} (${dateCourte(c.relanceLe!)})'),
-              style: JText.body.copyWith(fontSize: 13.5, color: c.relanceEnRetard ? JColors.rouge : JColors.encre, fontWeight: c.relanceEnRetard ? FontWeight.w600 : null),
+              style: JText.body.copyWith(fontSize: 13.5, color: c.relanceEnRetard ? JColors.danger : JColors.encre, fontWeight: c.relanceEnRetard ? FontWeight.w600 : null),
             ),
           ),
         ]),

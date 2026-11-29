@@ -13,7 +13,7 @@ import '../../ui/month_field.dart';
 import '../../ui/tags_input.dart';
 import '../../ui/toast.dart';
 import '../../ui/tokens.dart';
-import '../auth/auth_screens.dart';
+import '../../ui/logo.dart';
 import '../profil/profil_import.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -110,7 +110,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Scaffold(
       backgroundColor: JColors.papier,
       body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: GrillePainter())),
         SafeArea(
           child: Center(
             child: SingleChildScrollView(

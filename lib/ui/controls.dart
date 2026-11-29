@@ -202,29 +202,29 @@ class JSwitch extends StatelessWidget {
 class JJalonBar extends StatelessWidget {
   const JJalonBar({super.key, required this.valeur, this.segments = 10, this.hauteur = 8});
   final double valeur;
+  // Conservé pour compatibilité : la barre est désormais continue.
   final int segments;
   final double hauteur;
 
   @override
   Widget build(BuildContext context) {
-    final pleins = (valeur.clamp(0, 1) * segments).round();
+    final v = valeur.clamp(0.0, 1.0);
     return Semantics(
-      value: '${(valeur * 100).round()} %',
-      child: Row(
-        children: List.generate(segments, (i) {
-          final rempli = i < pleins;
-          return Expanded(
-            child: AnimatedContainer(
-              duration: JMotion.slow,
-              height: hauteur,
-              margin: EdgeInsets.only(right: i == segments - 1 ? 0 : 2),
-              decoration: BoxDecoration(
-                color: rempli ? (i.isEven ? JColors.rouge : JColors.encre) : JColors.surfaceAlt,
-                border: Border.all(color: rempli ? Colors.transparent : JColors.trait),
-              ),
-            ),
-          );
-        }),
+      value: '${(v * 100).round()} %',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(hauteur),
+        child: Container(
+          height: hauteur,
+          color: JColors.surfaceAlt,
+          alignment: Alignment.centerLeft,
+          child: AnimatedFractionallySizedBox(
+            duration: JMotion.slow,
+            curve: JMotion.curve,
+            widthFactor: v,
+            heightFactor: 1,
+            child: const DecoratedBox(decoration: BoxDecoration(gradient: JColors.primaireDegrade)),
+          ),
+        ),
       ),
     );
   }

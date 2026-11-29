@@ -20,7 +20,7 @@ InputDecoration jInputDecoration({String? hint, String? error, Widget? suffix, W
     suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 20),
     border: b(error != null ? JColors.brique : JColors.trait),
     enabledBorder: b(error != null ? JColors.brique : JColors.traitFort.withValues(alpha: 0.9)),
-    focusedBorder: b(error != null ? JColors.brique : JColors.encre, 1.5),
+    focusedBorder: b(error != null ? JColors.brique : JColors.primaire, 1.5),
     disabledBorder: b(JColors.trait),
     hoverColor: Colors.transparent,
   );

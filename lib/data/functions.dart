@@ -28,6 +28,9 @@ String messageErreur(Object e) {
       case 'unavailable':
       case 'deadline-exceeded':
         return 'Le service est surchargé. Réessaie dans une minute.';
+      case 'internal':
+      case 'unknown':
+        return 'Le service d\'analyse ne répond pas. Réessaie dans un instant.';
       default:
         return m ?? 'Une erreur est survenue. Réessaie dans un instant.';
     }

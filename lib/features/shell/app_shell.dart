@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/repository.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import '../../ui/logo.dart';
 import '../../ui/photo.dart';
 
 class _Dest {
@@ -65,26 +66,6 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-class _Logo extends StatelessWidget {
-  const _Logo({this.compact = false});
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final marque = SizedBox(
-      width: 7,
-      height: 22,
-      child: Column(children: List.generate(5, (i) => Expanded(child: Container(color: i.isEven ? JColors.rouge : JColors.encre)))),
-    );
-    if (compact) return marque;
-    return Row(children: [
-      marque,
-      const SizedBox(width: 10),
-      const Text('Jalon', style: TextStyle(fontFamily: JText.sans, fontSize: 18, fontWeight: FontWeight.w600, color: JColors.encre)),
-    ]);
-  }
-}
-
 class _Sidebar extends ConsumerWidget {
   const _Sidebar({required this.actif});
   final int actif;
@@ -101,7 +82,7 @@ class _Sidebar extends ConsumerWidget {
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: _Logo()),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: JalonLogo()),
           const SizedBox(height: 26),
           _BoutonNouvelle(onTap: () => context.go('/candidatures/nouvelle')),
           const SizedBox(height: 18),
@@ -163,7 +144,7 @@ class _Rail extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: _Defilant(
         child: Column(children: [
-        const _Logo(compact: true),
+        const JalonLogo(compact: true, taille: 32),
         const SizedBox(height: 24),
         Tooltip(
           message: 'Nouvelle candidature',
@@ -242,7 +223,7 @@ class _BoutonNouvelleState extends State<_BoutonNouvelle> {
           duration: JMotion.fast,
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(color: _hover ? const Color(0xFFA0221B) : JColors.rouge, borderRadius: JRadius.control),
+          decoration: BoxDecoration(color: _hover ? JColors.primaireSurvol : JColors.primaire, borderRadius: JRadius.control),
           child: Row(children: [
             const Icon(JIcons.nouvelle, size: 16, color: Colors.white),
             const SizedBox(width: 8),
@@ -270,7 +251,7 @@ class _NavItemState extends State<_NavItem> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.actif ? JColors.encre : (_hover ? JColors.encre : JColors.graphite);
+    final fg = widget.actif ? JColors.primaireFonce : (_hover ? JColors.encre : JColors.graphite);
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowHoverHighlight: (v) => setState(() => _hover = v),
@@ -283,11 +264,11 @@ class _NavItemState extends State<_NavItem> {
           margin: const EdgeInsets.only(bottom: 2),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: widget.actif ? JColors.surfaceAlt : (_hover ? JColors.papier : Colors.transparent),
+            color: widget.actif ? JColors.primairePale : (_hover ? JColors.surfaceAlt : Colors.transparent),
             borderRadius: JRadius.control,
           ),
           child: Row(children: [
-            Container(width: 2, height: 16, color: widget.actif ? JColors.rouge : Colors.transparent),
+            const SizedBox(width: 2),
             const SizedBox(width: 8),
             Icon(widget.dest.icon, size: 16, color: fg),
             const SizedBox(width: 10),

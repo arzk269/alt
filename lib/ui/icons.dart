@@ -26,6 +26,8 @@ abstract final class JIcons {
   static const IconData flecheHaut = LucideIcons.arrowUp;
   static const IconData flecheBas = LucideIcons.arrowDown;
   static const IconData fichier = LucideIcons.fileText;
+  static const IconData cible = LucideIcons.target;
+  static const IconData point = LucideIcons.circle;
   static const IconData mallette = LucideIcons.briefcase;
   static const IconData diplome = LucideIcons.graduationCap;
   static const IconData drapeau = LucideIcons.flag;

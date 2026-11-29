@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,7 +55,14 @@ class _ProfilScreenState extends ConsumerState<ProfilScreen> {
 
     return donnees.when(
       loading: () => const JPage(children: [JSkeletonPanel(lignes: 2), SizedBox(height: 16), JSkeletonPanel(), SizedBox(height: 16), JSkeletonPanel()]),
-      error: (e, _) => JPage(children: [JEmptyState(titre: 'Impossible de charger ton profil', message: 'Vérifie ta connexion puis recharge la page.')]),
+      error: (e, _) => JPage(children: [
+        JEmptyState(
+          titre: 'Impossible de charger ton profil',
+          message: e is FirebaseException && e.code == 'permission-denied'
+              ? 'La base de données refuse l\'accès à ton profil. Les règles de sécurité Firestore ne sont pas à jour.'
+              : 'Vérifie ta connexion puis recharge la page.',
+        ),
+      ]),
       data: (d) {
         final completude = calculerCompletude(d);
         final sections = _Sections(d: d, completude: completude, cles: _cles);
@@ -317,8 +325,7 @@ class _Sections extends ConsumerWidget {
                   _Carte(
                     titre: f.intitule,
                     sousTitre: [f.etablissement, f.ville].where((s) => s.isNotEmpty).join(', '),
-                    meta: periodeCourte(f.dateDebut, f.dateFin, enCours: false).toUpperCase(),
-                    tags: f.modules,
+                    meta: periodeCourte(f.dateDebut, f.dateFin, enCours: false),                    tags: f.modules,
                     avertissement: f.modules.isEmpty ? 'Ajoute 3 à 5 modules clés' : null,
                     onEdit: () async {
                       final n = await editer<Formation>(context, titre: 'Modifier la formation', formulaire: (k) => FormationForm(key: k, initial: f));
@@ -348,8 +355,7 @@ class _Sections extends ConsumerWidget {
                   _Carte(
                     titre: e.poste,
                     sousTitre: [e.entreprise, e.ville, e.type.label].where((s) => s.isNotEmpty).join(' · '),
-                    meta: periodeCourte(e.dateDebut, e.dateFin, enCours: e.enCours).toUpperCase(),
-                    lignes: [...e.missions.take(2), ...e.realisations.take(1)],
+                    meta: periodeCourte(e.dateDebut, e.dateFin, enCours: e.enCours),                    lignes: [...e.missions.take(2), ...e.realisations.take(1)],
                     tags: e.outils,
                     avertissement: e.realisations.isEmpty ? 'Aucun résultat : ajoute ce que ton travail a produit' : (e.missions.length < 2 ? 'Détaille au moins deux missions' : null),
                     onEdit: () async {
@@ -379,8 +385,7 @@ class _Sections extends ConsumerWidget {
                   _Carte(
                     titre: pr.titre,
                     sousTitre: pr.cadreLibelle,
-                    meta: periodeCourte(pr.dateDebut, pr.dateFin).toUpperCase(),
-                    lignes: pr.resultats.take(2).toList(),
+                    meta: periodeCourte(pr.dateDebut, pr.dateFin),                    lignes: pr.resultats.take(2).toList(),
                     tags: pr.outils,
                     avertissement: pr.resultats.isEmpty ? 'Ajoute le résultat du projet' : null,
                     onEdit: () async {
@@ -451,8 +456,7 @@ class _Sections extends ConsumerWidget {
                   _Carte(
                     titre: g.role.isNotEmpty ? g.role : g.structure,
                     sousTitre: g.role.isNotEmpty ? g.structure : '',
-                    meta: periodeCourte(g.dateDebut, g.dateFin, enCours: g.enCours).toUpperCase(),
-                    lignes: g.description.isNotEmpty ? [g.description] : const [],
+                    meta: periodeCourte(g.dateDebut, g.dateFin, enCours: g.enCours),                    lignes: g.description.isNotEmpty ? [g.description] : const [],
                     onEdit: () async {
                       final n = await editer<Engagement>(context, titre: 'Modifier l\'engagement', formulaire: (k) => EngagementForm(key: k, initial: g));
                       if (n != null) await repo.sauverDoc('engagements', g.id, n.toJson());

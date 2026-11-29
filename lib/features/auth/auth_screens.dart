@@ -9,7 +9,9 @@ import '../../demo/demo.dart';
 import '../../ui/button.dart';
 import '../../ui/controls.dart';
 import '../../ui/field.dart';
+import '../../ui/icons.dart';
 import '../../ui/layout.dart';
+import '../../ui/logo.dart';
 import '../../ui/tokens.dart';
 import '../../ui/toast.dart';
 import 'legal.dart';
@@ -37,6 +39,49 @@ String messageAuth(Object e) {
     }
   }
   return 'Une erreur est survenue. Réessaie.';
+}
+
+List<({String regle, bool ok})> reglesMotDePasse(String m) => [
+      (regle: '10 caractères minimum', ok: m.length >= 10),
+      (regle: 'Une majuscule et une minuscule', ok: RegExp(r'[A-ZÀ-Ý]').hasMatch(m) && RegExp(r'[a-zà-ÿ]').hasMatch(m)),
+      (regle: 'Un chiffre', ok: RegExp(r'\d').hasMatch(m)),
+      (regle: 'Un caractère spécial', ok: RegExp(r'[^A-Za-zÀ-ÿ0-9]').hasMatch(m)),
+    ];
+
+class _ReglesMdp extends StatelessWidget {
+  const _ReglesMdp({required this.mdp});
+  final String mdp;
+
+  @override
+  Widget build(BuildContext context) {
+    final regles = reglesMotDePasse(mdp);
+    final ok = regles.where((r) => r.ok).length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        for (var i = 0; i < 4; i++)
+          Expanded(
+            child: AnimatedContainer(
+              duration: JMotion.base,
+              height: 4,
+              margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: i < ok ? (ok <= 2 ? JColors.ambre : (ok == 3 ? JColors.primaire : JColors.vert)) : JColors.trait,
+              ),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 14, runSpacing: 4, children: [
+        for (final r in regles)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(r.ok ? JIcons.valider : JIcons.point, size: 13, color: r.ok ? JColors.vert : JColors.grisClair),
+            const SizedBox(width: 4),
+            Text(r.regle, style: JText.small.copyWith(fontSize: 12.5, color: r.ok ? JColors.vert : JColors.gris)),
+          ]),
+      ]),
+    ]);
+  }
 }
 
 bool emailValide(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(s.trim());
@@ -77,132 +122,141 @@ class _AuthLayout extends StatelessWidget {
       body: ordinateur
           ? Row(children: [
               Expanded(flex: 5, child: formulaire),
-              const Expanded(flex: 6, child: _PanneauPlan()),
+              const Expanded(flex: 6, child: _PanneauVitrine()),
             ])
           : SafeArea(child: formulaire),
     );
   }
 }
 
-class JalonLogo extends StatelessWidget {
-  const JalonLogo({super.key});
+class _PanneauVitrine extends StatelessWidget {
+  const _PanneauVitrine();
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      SizedBox(
-        width: 8,
-        height: 26,
-        child: Column(children: List.generate(5, (i) => Expanded(child: Container(color: i.isEven ? JColors.rouge : JColors.encre)))),
-      ),
-      const SizedBox(width: 10),
-      const Text('Jalon', style: TextStyle(fontFamily: JText.sans, fontSize: 20, fontWeight: FontWeight.w600, color: JColors.encre, letterSpacing: -0.2)),
-    ]);
-  }
-}
-
-class _PanneauPlan extends StatelessWidget {
-  const _PanneauPlan();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: JColors.surface, borderRadius: JRadius.panel, border: Border.all(color: JColors.trait)),
-      child: ClipRRect(
-        borderRadius: JRadius.panel,
-        child: CustomPaint(
-          painter: GrillePainter(),
-          child: Padding(
-            padding: const EdgeInsets.all(48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const JMonoLabel('Recherche d\'alternance et de stage'),
-                const Spacer(),
-                const SizedBox(height: 150, width: double.infinity, child: CustomPaint(painter: _ReglePainter())),
-                const SizedBox(height: 36),
-                const Text('Chaque candidature, un jalon.', style: JText.display),
-                const SizedBox(height: 10),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Text(
-                    'Un CV ciblé pour chaque offre, lisible par les logiciels de recrutement, et un suivi qui te dit quand relancer.',
-                    style: JText.body.copyWith(color: JColors.graphite, fontSize: 15),
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.only(top: 10),
-                  decoration: const BoxDecoration(border: Border(top: BorderSide(color: JColors.encre))),
-                  child: const Row(children: [
-                    Text('JALON', style: JText.monoLabel),
-                    Spacer(),
-                    Text('FEUILLE 01 / 01', style: JText.monoLabel),
-                  ]),
-                ),
-              ],
+    const blanc = Color(0xFFFFFFFF);
+    Widget point(IconData icone, String titre, String texte) => Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(color: blanc.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+              child: Icon(icone, size: 17, color: blanc),
             ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(titre, style: JText.bodyStrong.copyWith(color: blanc, fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(texte, style: JText.body.copyWith(color: blanc.withValues(alpha: 0.78), fontSize: 14)),
+              ]),
+            ),
+          ]),
+        );
+
+    return Container(
+      margin: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F46E5), Color(0xFF6D5AE6), Color(0xFF8B5CF6)]),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(children: [
+          Positioned(right: -120, top: -120, child: _Halo(taille: 380, alpha: 0.10)),
+          Positioned(left: -80, bottom: -140, child: _Halo(taille: 320, alpha: 0.08)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(52, 56, 52, 48),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Text('Ta recherche d\'alternance, enfin sous contrôle.', style: JText.display.copyWith(color: blanc, fontSize: 34, height: 1.12, letterSpacing: -0.8)),
+              ),
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Text('Analyse chaque offre, envoie un CV taillé pour elle et ne rate plus aucune relance.', style: JText.body.copyWith(color: blanc.withValues(alpha: 0.82), fontSize: 16)),
+              ),
+              const SizedBox(height: 36),
+              point(JIcons.cible, 'Une note sur 100 pour chaque offre', 'Tu sais tout de suite où tu as tes chances.'),
+              point(JIcons.fichier, 'CV et lettre adaptés en 30 secondes', 'Cinq modèles pensés pour passer les logiciels de tri.'),
+              point(JIcons.relance, 'Relances au bon moment', 'Le suivi te dit quoi faire, et quand.'),
+              const Spacer(),
+              const Align(alignment: Alignment.bottomRight, child: _CarteExemple()),
+            ]),
           ),
-        ),
+        ]),
       ),
     );
   }
 }
 
-class GrillePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final fin = Paint()..color = const Color(0xFFF0EEE7);
-    final fort = Paint()..color = const Color(0xFFE4E1D7);
-    for (double x = 0; x < size.width; x += 12) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), (x ~/ 12) % 5 == 0 ? fort : fin);
-    }
-    for (double y = 0; y < size.height; y += 12) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), (y ~/ 12) % 5 == 0 ? fort : fin);
-    }
-  }
+class _Halo extends StatelessWidget {
+  const _Halo({required this.taille, required this.alpha});
+  final double taille;
+  final double alpha;
 
   @override
-  bool shouldRepaint(GrillePainter old) => false;
+  Widget build(BuildContext context) => Container(
+        width: taille,
+        height: taille,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFFFFF).withValues(alpha: alpha)),
+      );
 }
 
-class _ReglePainter extends CustomPainter {
-  const _ReglePainter();
+class _CarteExemple extends StatelessWidget {
+  const _CarteExemple();
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final encre = Paint()
-      ..color = JColors.encre
-      ..strokeWidth = 1.2;
-    final y = size.height - 24;
-    canvas.drawLine(Offset(0, y), Offset(size.width, y), encre);
-    for (var i = 0; i <= 40; i++) {
-      final x = size.width * i / 40;
-      canvas.drawLine(Offset(x, y), Offset(x, y + (i % 10 == 0 ? 10 : (i % 5 == 0 ? 7 : 4))), encre..strokeWidth = 0.8);
-    }
-    const etapes = ['Envoyée', 'Entretien', 'Contrat signé'];
-    for (var j = 0; j < 3; j++) {
-      final x = size.width * (0.18 + 0.32 * j);
-      final h = 70.0 + j * 18;
-      const seg = 6;
-      for (var k = 0; k < seg; k++) {
-        canvas.drawRect(Rect.fromLTWH(x - 3, y - h + k * h / seg, 6, h / seg), Paint()..color = k.isEven ? JColors.rouge : Colors.white);
-      }
-      canvas.drawRect(Rect.fromLTWH(x - 3, y - h, 6, h), Paint()
-        ..color = JColors.encre
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8);
-      final tp = TextPainter(
-        text: TextSpan(text: etapes[j].toUpperCase(), style: JText.monoLabel.copyWith(fontSize: 10.5, color: JColors.encre)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(x + 8, y - h));
-    }
+  Widget build(BuildContext context) {
+    return Container(
+      width: 340,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: JColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [BoxShadow(color: Color(0x33140F4A), blurRadius: 40, offset: Offset(0, 18))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: JColors.primairePale, borderRadius: BorderRadius.circular(10)),
+            child: Text('H', style: JText.h3.copyWith(color: JColors.primaire)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Hélia Propulsion', style: JText.bodyStrong),
+              Text('Ingénieur calcul · Alternance', style: JText.small.copyWith(fontSize: 12.5)),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(color: JColors.vertPale, borderRadius: BorderRadius.circular(20)),
+            child: Text('Entretien', style: JText.label.copyWith(color: JColors.vert, fontSize: 12)),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          Text('Adéquation', style: JText.small.copyWith(fontSize: 12.5)),
+          const Spacer(),
+          Text('86 / 100', style: JText.monoValue.copyWith(color: JColors.primaire)),
+        ]),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: Stack(children: [
+            Container(height: 6, color: JColors.surfaceAlt),
+            FractionallySizedBox(widthFactor: 0.86, child: Container(height: 6, decoration: const BoxDecoration(gradient: JColors.primaireDegrade))),
+          ]),
+        ),
+      ]),
+    );
   }
-
-  @override
-  bool shouldRepaint(_ReglePainter old) => false;
 }
 
 class ConnexionScreen extends ConsumerStatefulWidget {
@@ -299,13 +353,14 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
   final _nom = TextEditingController();
   final _email = TextEditingController();
   final _mdp = TextEditingController();
+  final _mdp2 = TextEditingController();
   bool _accepte = false;
   bool _chargement = false;
   String? _erreur;
 
   @override
   void dispose() {
-    for (final c in [_prenom, _nom, _email, _mdp]) {
+    for (final c in [_prenom, _nom, _email, _mdp, _mdp2]) {
       c.dispose();
     }
     super.dispose();
@@ -317,8 +372,10 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
       err = 'Indique ton prénom et ton nom.';
     } else if (!emailValide(_email.text)) {
       err = 'Saisis une adresse email valide.';
-    } else if (_mdp.text.length < 8) {
-      err = 'Le mot de passe doit faire au moins 8 caractères.';
+    } else if (reglesMotDePasse(_mdp.text).any((r) => !r.ok)) {
+      err = 'Ton mot de passe ne respecte pas encore toutes les règles.';
+    } else if (_mdp.text != _mdp2.text) {
+      err = 'Les deux mots de passe ne sont pas identiques.';
     } else if (!_accepte) {
       err = 'Accepte la politique de confidentialité pour continuer.';
     }
@@ -369,8 +426,19 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
           label: 'Mot de passe',
           controller: _mdp,
           obscure: true,
-          helper: '8 caractères minimum.',
           autofillHints: const [AutofillHints.newPassword],
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        _ReglesMdp(mdp: _mdp.text),
+        const SizedBox(height: 16),
+        JTextField(
+          label: 'Confirme le mot de passe',
+          controller: _mdp2,
+          obscure: true,
+          autofillHints: const [AutofillHints.newPassword],
+          error: _mdp2.text.isNotEmpty && _mdp2.text != _mdp.text ? 'Les deux mots de passe ne sont pas identiques.' : null,
+          onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _inscrire(),
         ),
         const SizedBox(height: 16),
