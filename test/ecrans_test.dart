@@ -20,8 +20,6 @@ import 'package:jalon/features/candidatures/candidature_screen.dart';
 import 'package:jalon/features/candidatures/candidatures_screen.dart';
 import 'package:jalon/features/candidatures/nouvelle_candidature_screen.dart';
 import 'package:jalon/features/dashboard/dashboard_screen.dart';
-import 'package:jalon/features/documents/editeur_cv_screen.dart';
-import 'package:jalon/features/documents/editeur_lettre_screen.dart';
 import 'package:jalon/features/onboarding/onboarding_screen.dart';
 import 'package:jalon/features/profil/profil_screen.dart';
 import 'package:jalon/features/settings/reglages_screen.dart';
@@ -179,8 +177,6 @@ final _ecrans = <String, (String, Widget, bool)>{
   'nouvelle': ('/candidatures/nouvelle', const NouvelleCandidatureScreen(), true),
   'profil': ('/profil', const ProfilScreen(), true),
   'reglages': ('/reglages', const ReglagesScreen(), true),
-  'cv': ('/candidatures/k8Qa1/cv', const EditeurCvScreen(candidatureId: 'k8Qa1'), true),
-  'lettre': ('/candidatures/k8Qa1/lettre', const EditeurLettreScreen(candidatureId: 'k8Qa1'), true),
 };
 
 void main() {
