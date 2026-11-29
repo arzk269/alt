@@ -637,7 +637,7 @@ class _PanneauInfos extends ConsumerWidget {
         JKeyValue(cle: 'Contrat', valeur: c.type.label),
         JKeyValue(cle: 'Poste', valeur: c.poste),
         if (c.lieu.isNotEmpty) JKeyValue(cle: 'Lieu', valeur: c.lieu),
-        if (infos != null) for (final (k, v) in infos.lignes.where((l) => l.$1 != 'Lieu')) JKeyValue(cle: k, valeur: v),
+        if (infos != null) for (final (k, v) in infos.lignes.where((l) => l.$1 != 'Lieu' && l.$1 != 'Contrat')) JKeyValue(cle: k, valeur: v),
         if (c.createdAt != null) JKeyValue(cle: 'Ajoutée le', valeur: dateLongue(c.createdAt!)),
         const Divider(height: 24),
         Row(children: [

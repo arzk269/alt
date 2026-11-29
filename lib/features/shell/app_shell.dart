@@ -239,7 +239,7 @@ class _BoutonNouvelleState extends State<_BoutonNouvelle> {
             const Icon(JIcons.nouvelle, size: 16, color: Colors.white),
             const SizedBox(width: 8),
             const Expanded(child: Text('Nouvelle candidature', style: TextStyle(fontFamily: JText.sans, fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white))),
-            Text('⌥N', style: JText.monoSmall.copyWith(color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
+            Text('Alt N', style: JText.monoSmall.copyWith(color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
           ]),
         ),
       ),
