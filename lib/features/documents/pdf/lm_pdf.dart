@@ -39,14 +39,14 @@ Future<Uint8List> genererLmPdf({required Profil profil, required LettreMotivatio
     theme: pw.ThemeData.withFont(base: regulier, bold: gras),
     build: (_) => [
       pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        TexteAts.simple(expediteur.first, corps.copyWith(font: gras)),
+        TexteAts.simple(expediteur.first, avecPolice(corps, gras)),
         ...expediteur.skip(1).map((l) => TexteAts.simple(l, petit)),
       ]),
       pw.SizedBox(height: 18),
       pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          TexteAts.simple(entreprise, corps.copyWith(font: gras)),
+          TexteAts.simple(entreprise, avecPolice(corps, gras)),
           if (lettre.destinataire.trim().isNotEmpty) TexteAts.simple(lettre.destinataire.trim(), petit),
           pw.SizedBox(height: 10),
           TexteAts.simple(ligneDate, petit),
@@ -54,11 +54,11 @@ Future<Uint8List> genererLmPdf({required Profil profil, required LettreMotivatio
       ),
       pw.SizedBox(height: 22),
       if (lettre.objet.trim().isNotEmpty)
-        TexteAts([Segment('Objet :', corps.copyWith(font: gras)), Segment(lettre.objet.trim(), corps)]),
+        TexteAts([Segment('Objet :', avecPolice(corps, gras)), Segment(lettre.objet.trim(), corps)]),
       pw.SizedBox(height: 16),
       ...paragraphes.map((p) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9), child: TexteAts.simple(p, corps))),
       pw.SizedBox(height: 14),
-      pw.Align(alignment: pw.Alignment.centerRight, child: TexteAts.simple(profil.nomComplet, corps.copyWith(font: gras))),
+      pw.Align(alignment: pw.Alignment.centerRight, child: TexteAts.simple(profil.nomComplet, avecPolice(corps, gras))),
     ],
   ));
   return doc.save();

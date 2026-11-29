@@ -1,6 +1,14 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+pw.TextStyle avecPolice(pw.TextStyle s, pw.Font police, {double? taille, PdfColor? couleur}) => pw.TextStyle(
+      font: police,
+      fontSize: taille ?? s.fontSize,
+      color: couleur ?? s.color,
+      lineSpacing: s.lineSpacing,
+      letterSpacing: s.letterSpacing,
+    );
+
 class Segment {
   const Segment(this.texte, this.style);
   final String texte;
@@ -60,6 +68,10 @@ class TexteAts extends pw.Widget {
     _lignes.clear();
     final mots = <_Mot>[];
     for (final s in segments) {
+      if (mots.isNotEmpty && !mots.last.espaceApres) {
+        final prev = mots.removeLast();
+        mots.add(_Mot(prev.texte, prev.style, true));
+      }
       final parts = s.texte.replaceAll('\n', ' ').split(' ');
       for (var i = 0; i < parts.length; i++) {
         final p = parts[i];

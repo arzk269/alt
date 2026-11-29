@@ -37,7 +37,7 @@ class _Styles {
   pw.TextStyle get dates => mono != null
       ? pw.TextStyle(font: mono, fontSize: t.corps - 1.4, color: t.secondaire, lineSpacing: t.interligne)
       : corpsSecondaire;
-  pw.TextStyle get gras_ => corps.copyWith(font: gras);
+  pw.TextStyle get gras_ => avecPolice(corps, gras);
 }
 
 PdfColor _gris(int v) => PdfColor.fromInt(v);
@@ -102,7 +102,7 @@ pw.Widget _entree(_Styles s, CvEntree e) {
     ligne2.add(Segment(e.dates, s.dates));
   }
   return pw.Padding(
-    padding: pw.EdgeInsets.only(bottom: 4, left: _retrait(s), right: _retrait(s)),
+    padding: pw.EdgeInsets.only(bottom: 3.5, left: _retrait(s), right: _retrait(s)),
     child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
       TexteAts.simple(e.titre, s.titreEntree),
       if (ligne2.isNotEmpty) TexteAts(ligne2),
@@ -184,7 +184,7 @@ pw.Widget _entete(_Styles s, CvData cv, pw.ImageProvider? photo) {
           child: TexteAts.simple(cv.titre, pw.TextStyle(font: s.regulier, fontSize: t.corps + 1.4, color: t.styleTitre == StyleTitre.cartouche ? t.secondaire : t.accent), alignement: textAlign),
         );
   final contactW = TexteAts(contactSegments, alignement: textAlign);
-  final dispoW = cv.disponibilite.isEmpty ? null : TexteAts.simple(cv.disponibilite, s.gras_.copyWith(fontSize: t.corps - 0.4), alignement: textAlign);
+  final dispoW = cv.disponibilite.isEmpty ? null : TexteAts.simple(cv.disponibilite, avecPolice(s.corps, s.gras, taille: t.corps - 0.4), alignement: textAlign);
 
   if (t.styleTitre == StyleTitre.cartouche) {
     final bloc = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -239,8 +239,8 @@ pw.Widget _entete(_Styles s, CvData cv, pw.ImageProvider? photo) {
       case StyleTitre.classique:
         contenu = pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
           pw.Container(
-            width: 21 * PdfPageFormat.mm,
-            height: 21 * PdfPageFormat.mm,
+            width: 18 * PdfPageFormat.mm,
+            height: 18 * PdfPageFormat.mm,
             margin: const pw.EdgeInsets.only(bottom: 6),
             decoration: pw.BoxDecoration(shape: pw.BoxShape.circle, border: pw.Border.all(color: t.accent, width: 0.8)),
             padding: const pw.EdgeInsets.all(1.6),

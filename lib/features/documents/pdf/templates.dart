@@ -83,8 +83,8 @@ final templatesCv = <TemplateCv>[
     secondaire: PdfColor.fromInt(0xFF4B5160),
     styleTitre: StyleTitre.cartouche,
     ordre: _ordreStandard,
-    interligne: 1.9,
-    espaceSection: 7,
+    interligne: 1.1,
+    espaceSection: 6,
   ),
   TemplateCv(
     id: 'classique',
@@ -112,8 +112,8 @@ final templatesCv = <TemplateCv>[
     ],
     enteteCentre: true,
     nomEnMajuscules: true,
-    interligne: 1.5,
-    espaceSection: 8,
+    interligne: 0.6,
+    espaceSection: 6,
   ),
   TemplateCv(
     id: 'recherche',
@@ -139,8 +139,8 @@ final templatesCv = <TemplateCv>[
       TypeSection.engagements,
       TypeSection.interets,
     ],
-    interligne: 1.7,
-    espaceSection: 7,
+    interligne: 1.0,
+    espaceSection: 6,
   ),
   TemplateCv(
     id: 'compact',
@@ -155,8 +155,8 @@ final templatesCv = <TemplateCv>[
     secondaire: PdfColor.fromInt(0xFF374151),
     styleTitre: StyleTitre.compact,
     ordre: _ordreStandard,
-    interligne: 1.3,
-    espaceSection: 6,
+    interligne: 0.7,
+    espaceSection: 5,
   ),
   TemplateCv(
     id: 'terrain',
@@ -182,8 +182,8 @@ final templatesCv = <TemplateCv>[
       TypeSection.distinctions,
       TypeSection.interets,
     ],
-    interligne: 1.7,
-    espaceSection: 7,
+    interligne: 1.2,
+    espaceSection: 6,
   ),
 ];
 
