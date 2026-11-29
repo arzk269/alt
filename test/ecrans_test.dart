@@ -240,6 +240,7 @@ DonneesProfil _profilVide() => DonneesProfil(
 final _scenarios = <_Scenario>[
   const _Scenario('connexion', '/connexion', ConnexionScreen(), shell: false, tailles: [..._base, ..._limites, 'paysage']),
   const _Scenario('inscription', '/inscription', InscriptionScreen(), shell: false),
+  const _Scenario('mot_de_passe', '/mot-de-passe-oublie', MotDePasseOublieScreen(), shell: false),
   const _Scenario('onboarding', '/bienvenue', OnboardingScreen(), shell: false, tailles: [..._base, 'paysage']),
   const _Scenario('accueil', '/accueil', DashboardScreen(), tailles: [..._base, ..._limites, 'paysage']),
   const _Scenario('candidatures', '/candidatures', CandidaturesScreen(), tailles: [..._base, ..._limites]),
@@ -264,6 +265,14 @@ final _scenarios = <_Scenario>[
   // Modales, menus et confirmations, à la vraie hauteur d'écran.
   for (final i in [0, 1, 3, 5, 6, 7])
     _Scenario('modale_profil_$i', '/profil', const ProfilScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: _crayon(i)),
+  _Scenario('popover_mois', '/profil', const ProfilScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: (t) async {
+    await _crayon(0)(t);
+    await _taper(t, find.byIcon(JIcons.calendrier).first);
+  }),
+  _Scenario('select_modale', '/profil', const ProfilScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: (t) async {
+    await _crayon(3)(t);
+    await _taper(t, find.byIcon(JIcons.basculeBas).last);
+  }),
   _Scenario('modale_ajout', '/candidatures', const CandidaturesScreen(), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: _texte('Ajouter manuellement')),
   _Scenario('modale_infos', '/candidatures/k8Qa1', const CandidatureScreen(id: 'k8Qa1'), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: (t) => _taper(t, find.byTooltip('Modifier').first)),
   _Scenario('menu_statut', '/candidatures/k8Qa1', const CandidatureScreen(id: 'k8Qa1'), tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, action: _texte('Autre statut')),
