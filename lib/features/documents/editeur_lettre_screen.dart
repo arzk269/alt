@@ -271,7 +271,7 @@ class _EditeurLettreScreenState extends ConsumerState<EditeurLettreScreen> {
               border: Border.all(color: JColors.trait),
               boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
             ),
-            child: Image.memory(png, gaplessPlayback: true, filterQuality: FilterQuality.medium, semanticLabel: 'Aperçu de la lettre, page ${i + 1}'),
+            child: AspectRatio(aspectRatio: 210 / 297, child: Image.memory(png, gaplessPlayback: true, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: 'Aperçu de la lettre, page ${i + 1}')),
           ),
         ],
     ]);

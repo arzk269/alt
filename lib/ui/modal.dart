@@ -15,7 +15,7 @@ Future<T?> showJModal<T>({
 }) {
   final telephone = context.estTelephone;
   if (telephone) {
-    return Navigator.of(context).push<T>(MaterialPageRoute(
+    return Navigator.of(context, rootNavigator: true).push<T>(MaterialPageRoute(
       fullscreenDialog: true,
       builder: (ctx) => _ModalPleinEcran(titre: titre, sousTitre: sousTitre, builder: builder, actions: actions),
     ));
@@ -127,11 +127,17 @@ class _ModalPleinEcran extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                 decoration: const BoxDecoration(border: Border(top: BorderSide(color: JColors.trait))),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    for (final (i, a) in actions!(context).indexed) ...[if (i > 0) const SizedBox(width: 8), Flexible(child: a)],
-                  ],
+                child: SafeArea(
+                  top: false,
+                  child: Builder(builder: (context) {
+                    final liste = actions!(context);
+                    return Row(children: [
+                      for (final (i, a) in liste.indexed) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        i == liste.length - 1 ? Expanded(child: a) : a,
+                      ],
+                    ]);
+                  }),
                 ),
               ),
           ],

@@ -322,6 +322,12 @@ void main() {
           await tester.pump(const Duration(milliseconds: 120));
         }
         if (sc.action != null) await sc.action!(tester);
+        await tester.runAsync(() async {
+          for (final e in find.byType(Image).evaluate().toList()) {
+            await precacheImage((e.widget as Image).image, e);
+          }
+        });
+        await tester.pump(const Duration(milliseconds: 100));
 
         final dossier = Directory('build/ecrans')..createSync(recursive: true);
         final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const ValueKey('capture')));

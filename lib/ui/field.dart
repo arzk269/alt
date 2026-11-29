@@ -38,9 +38,13 @@ class JFieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Flexible(child: Text(text, style: JText.label)),
-          if (optional) Text('  facultatif', style: JText.small.copyWith(fontSize: 12, color: JColors.grisClair)),
-          if (trailing != null) ...[const Spacer(), trailing!],
+          Expanded(
+            child: Row(children: [
+              Flexible(child: Text(text, style: JText.label)),
+              if (optional) Text('  facultatif', style: JText.small.copyWith(fontSize: 12, color: JColors.grisClair)),
+            ]),
+          ),
+          if (trailing != null) trailing!,
         ],
       ),
     );

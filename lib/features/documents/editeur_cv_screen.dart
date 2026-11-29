@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -341,7 +342,7 @@ class _OngletContenu extends StatelessWidget {
             label: 'Titre du CV',
             controller: etat._titre,
             helper: 'Sous ton nom. Reprends l\'intitulé du poste visé, 80 caractères au plus.',
-            maxLength: 80,
+            inputFormatters: [LengthLimitingTextInputFormatter(80)],
             onChanged: (v) => etat._modifier(c.copyWith(titre: v.trim())),
           ),
           const SizedBox(height: 14),
@@ -633,7 +634,7 @@ class _Apercu extends StatelessWidget {
             child: AnimatedOpacity(
               duration: JMotion.fast,
               opacity: enCours ? 0.75 : 1,
-              child: Image.memory(png, gaplessPlayback: true, filterQuality: FilterQuality.medium, semanticLabel: 'Aperçu du CV, page ${i + 1}'),
+              child: AspectRatio(aspectRatio: 210 / 297, child: Image.memory(png, gaplessPlayback: true, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: 'Aperçu du CV, page ${i + 1}')),
             ),
           ),
         ],
