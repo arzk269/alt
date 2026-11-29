@@ -64,7 +64,7 @@ class JToastHostState extends State<JToastHost> {
         widget.child,
         Positioned(
           top: telephone ? null : 16,
-          bottom: telephone ? 84 : null,
+          bottom: telephone ? 70 : null,
           right: 16,
           left: telephone ? 16 : null,
           child: SafeArea(

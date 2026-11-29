@@ -1,59 +1,46 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Jalon : analyse des offres d'alternance et de stage, CV et lettres adaptés, suivi des candidatures et des relances.">
+  <meta name="theme-color" content="#F7F6F2">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="flutter_app">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>flutter_app</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Jalon">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
-
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    var serviceWorkerVersion = null;
-  </script>
-  <!-- This script adds the flutter initialization JS code -->
-  <script src="flutter.js" defer></script>
+  <title>Jalon</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F7F6F2; }
+    #chargement {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font: 500 13px/1 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      color: #5F6573; letter-spacing: .04em; transition: opacity .25s ease;
+    }
+    #chargement .jalon { width: 10px; height: 44px; border: 1px solid #16181D;
+      background: repeating-linear-gradient(#B3261E 0 8.8px, #fff 8.8px 17.6px);
+      transform-origin: bottom; animation: planter 1.1s ease-in-out infinite alternate; }
+    #chargement .sol { width: 120px; height: 1px; background: #16181D; margin-top: -18px; }
+    @keyframes planter { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) { #chargement .jalon { animation: none; } }
+  </style>
 </head>
 <body>
+  <div id="chargement" aria-label="Chargement de Jalon">
+    <div class="jalon"></div>
+    <div class="sol"></div>
+    <div>JALON</div>
+  </div>
   <script>
-    window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        },
-        onEntrypointLoaded: function(engineInitializer) {
-          engineInitializer.initializeEngine().then(function(appRunner) {
-            appRunner.runApp();
-          });
-        }
-      });
+    window.addEventListener('flutter-first-frame', function () {
+      var c = document.getElementById('chargement');
+      if (c) { c.style.opacity = '0'; setTimeout(function () { c.remove(); }, 300); }
     });
   </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
