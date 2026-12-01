@@ -149,10 +149,13 @@ class _PanneauSuivi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chiffre(String libelle, int v) => Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('$v', style: JText.h2.copyWith(fontFeatures: JText.monoValue.fontFeatures)),
             Text(libelle, style: JText.small.copyWith(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
           ]),
+          ),
         );
     return JPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

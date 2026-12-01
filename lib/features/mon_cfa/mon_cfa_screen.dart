@@ -198,7 +198,7 @@ class _CarteAnnonceState extends State<_CarteAnnonce> {
         const SizedBox(height: 2),
         Text([if (a.auteurNom.isNotEmpty) a.auteurNom, if (a.createdAt != null) relative(a.createdAt!)].join(' · '), style: JText.small.copyWith(fontSize: 12)),
         const SizedBox(height: 8),
-        SelectableText(a.texte, style: JText.body, maxLines: _deplie ? null : 4),
+        _deplie || !long ? SelectableText(a.texte, style: JText.body) : Text(a.texte, style: JText.body, maxLines: 4, overflow: TextOverflow.ellipsis),
         if (long) JLink(label: _deplie ? 'Réduire' : 'Lire la suite', onTap: () => setState(() => _deplie = !_deplie)),
       ]),
     );

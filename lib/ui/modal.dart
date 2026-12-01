@@ -222,7 +222,7 @@ class _Panneau extends StatelessWidget {
           child: Container(
             width: l,
             height: double.infinity,
-            decoration: const BoxDecoration(border: Border(left: BorderSide(color: JColors.trait)), boxShadow: [BoxShadow(color: Color(0x2414152B), blurRadius: 40)]),
+            decoration: const BoxDecoration(color: JColors.surface, border: Border(left: BorderSide(color: JColors.trait)), boxShadow: [BoxShadow(color: Color(0x2414152B), blurRadius: 40)]),
             child: SafeArea(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Padding(

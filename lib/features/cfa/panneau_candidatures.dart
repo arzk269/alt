@@ -66,10 +66,12 @@ class _ListeCandidaturesSuiviesState extends ConsumerState<ListeCandidaturesSuiv
         child: Text('Aucune candidature enregistrée pour l\'instant.', style: JText.small.copyWith(fontSize: 14), textAlign: TextAlign.center),
       );
     }
-    final filtrees = _toutes ? toutes : toutes.where((c) => correspond(c, widget.situation!)).toList();
+    final correspondantes = widget.situation == null ? toutes : toutes.where((c) => correspond(c, widget.situation!)).toList();
+    if (correspondantes.isEmpty) _toutes = true;
+    final filtrees = _toutes ? toutes : correspondantes;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (widget.situation != null && widget.situation != SituationApprenti.sansCandidature)
+      if (widget.situation != null && widget.situation != SituationApprenti.sansCandidature && correspondantes.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(children: [

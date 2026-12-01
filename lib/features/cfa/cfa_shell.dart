@@ -20,9 +20,9 @@ class CfaShell extends ConsumerWidget {
     final nonLus = (ref.watch(filsProvider).valueOrNull ?? const <Fil>[]).fold<int>(0, (n, f) => n + f.nonLuCfa);
 
     const tableau = NavDest('/cfa', 'Tableau de bord', JIcons.accueil, labelCourt: 'Suivi');
-    const promos = NavDest('/cfa/promos', 'Promos et invitations', JIcons.ecole, labelCourt: 'Promos');
-    final messages = NavDest('/cfa/messages', 'Messages et annonces', JIcons.message, badge: nonLus, labelCourt: 'Messages');
-    const offres = NavDest('/cfa/offres', 'Offres partagées', JIcons.mallette, labelCourt: 'Offres');
+    const promos = NavDest('/cfa/promos', 'Promos', JIcons.ecole);
+    final messages = NavDest('/cfa/messages', 'Messages', JIcons.message, badge: nonLus);
+    const offres = NavDest('/cfa/offres', 'Offres', JIcons.mallette);
     const equipe = NavDest('/cfa/equipe', 'Équipe', JIcons.equipe);
     const reglages = NavDest('/cfa/reglages', 'Réglages', JIcons.reglages);
 
