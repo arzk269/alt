@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/bootstrap.dart';
 import 'json.dart';
 import 'models/candidature.dart';
+import 'models/cfa.dart';
 
 class ErreurJalon implements Exception {
   ErreurJalon(this.message);
@@ -83,6 +84,19 @@ class JalonFunctions {
       _appel('regenererLettre', {'candidatureId': candidatureId, 'ton': ton, 'longueur': longueur}, timeout: const Duration(seconds: 150));
 
   Future<void> supprimerCompte() async => _appel('supprimerCompte', {});
+
+  Future<String> creerEspaceCfa({required String nom, String ville = ''}) async => str(await _appel('creerEspaceCfa', {'nom': nom, 'ville': ville}), 'cfaId');
+
+  Future<String> creerCodeInvitation({required String cfaId, required String type, String? promoId, String role = 'charge'}) async =>
+      str(await _appel('creerCodeInvitation', {'cfaId': cfaId, 'type': type, 'promoId': promoId, 'role': role}), 'code');
+
+  Future<ApercuInvitation> apercuInvitation(String code) async => ApercuInvitation.fromJson(await _appel('apercuInvitation', {'code': code}));
+
+  Future<String> rejoindreCfa(String code, {bool consentement = false}) async => str(await _appel('rejoindreCfa', {'code': code, 'consentement': consentement}), 'type');
+
+  Future<void> quitterCfa() async => _appel('quitterCfa', {});
+
+  Future<void> retirerMembre({required String cfaId, required String uid}) async => _appel('retirerMembre', {'cfaId': cfaId, 'uid': uid});
 }
 
 final functionsProvider = Provider<JalonFunctions>((_) => JalonFunctions(FirebaseFunctions.instanceFor(region: regionFunctions)));

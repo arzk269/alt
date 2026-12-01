@@ -159,14 +159,26 @@ class JalonRepository {
     };
   }
 
-  Future<void> creerProfilSiAbsent({required String email, String prenom = '', String nom = ''}) async {
+  Future<void> creerProfilSiAbsent({required String email, String prenom = '', String nom = '', String? typeCompte}) async {
     final snap = await userDoc.get();
-    if (snap.exists) return;
+    if (snap.exists) {
+      // Profil créé sans identité (inscription interrompue) : on complète sans écraser.
+      final m = snap.data() ?? {};
+      final manquants = <String, dynamic>{
+        if ((m['prenom'] as String? ?? '').isEmpty && prenom.isNotEmpty) 'prenom': prenom,
+        if ((m['nom'] as String? ?? '').isEmpty && nom.isNotEmpty) 'nom': nom,
+        if ((m['emailCompte'] as String? ?? '').isEmpty && email.isNotEmpty) 'emailCompte': email,
+        if ((m['emailCv'] as String? ?? '').isEmpty && email.isNotEmpty) 'emailCv': email,
+      };
+      if (manquants.isNotEmpty) await majProfil(manquants);
+      return;
+    }
     await userDoc.set({
       'prenom': prenom,
       'nom': nom,
       'emailCompte': email,
       'emailCv': email,
+      'typeCompte': typeCompte ?? 'etudiant',
       'onboardingTermine': false,
       'templateCv': 'cartouche',
       'createdAt': FieldValue.serverTimestamp(),
@@ -268,4 +280,11 @@ class JalonRepository {
 
   Future<void> figerCv(String candidatureId, CvData cv) =>
       documents(candidatureId).doc('cv_envoye').set({...cv.toJson(), 'figeLe': FieldValue.serverTimestamp()});
+}
+
+/// Sépare « Prénom Nom » enregistré sur le compte d'authentification.
+({String prenom, String nom}) identiteDepuis(String? displayName) {
+  final parties = (displayName ?? '').trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parties.isEmpty) return (prenom: '', nom: '');
+  return (prenom: parties.first, nom: parties.skip(1).join(' '));
 }

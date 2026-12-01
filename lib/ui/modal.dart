@@ -168,3 +168,89 @@ Future<bool> confirmer(
   );
   return r ?? false;
 }
+
+/// Panneau latéral : glisse depuis la droite sur grand écran, plein écran sur téléphone.
+Future<T?> ouvrirPanneau<T>({
+  required BuildContext context,
+  required String titre,
+  String? sousTitre,
+  required Widget Function(BuildContext context) builder,
+  List<Widget> Function(BuildContext context)? actions,
+  double largeur = 500,
+}) {
+  if (context.estTelephone) {
+    return Navigator.of(context, rootNavigator: true).push<T>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (ctx) => _ModalPleinEcran(titre: titre, sousTitre: sousTitre, builder: builder, actions: actions),
+    ));
+  }
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Fermer',
+    barrierColor: const Color(0x4014152B),
+    transitionDuration: JMotion.base,
+    pageBuilder: (ctx, _, _) => Align(
+      alignment: Alignment.centerRight,
+      child: _Panneau(titre: titre, sousTitre: sousTitre, builder: builder, actions: actions, largeur: largeur),
+    ),
+    transitionBuilder: (ctx, anim, _, child) => SlideTransition(
+      position: Tween(begin: const Offset(0.08, 0), end: Offset.zero).animate(CurvedAnimation(parent: anim, curve: JMotion.curve)),
+      child: FadeTransition(opacity: anim, child: child),
+    ),
+  );
+}
+
+class _Panneau extends StatelessWidget {
+  const _Panneau({required this.titre, required this.builder, required this.largeur, this.sousTitre, this.actions});
+  final String titre;
+  final String? sousTitre;
+  final Widget Function(BuildContext) builder;
+  final List<Widget> Function(BuildContext)? actions;
+  final double largeur;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = largeur.clamp(320.0, MediaQuery.sizeOf(context).width - 40);
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop()},
+      child: Focus(
+        autofocus: true,
+        child: Material(
+          color: JColors.surface,
+          elevation: 0,
+          child: Container(
+            width: l,
+            height: double.infinity,
+            decoration: const BoxDecoration(border: Border(left: BorderSide(color: JColors.trait)), boxShadow: [BoxShadow(color: Color(0x2414152B), blurRadius: 40)]),
+            child: SafeArea(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 14, 14),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(titre, style: JText.h2),
+                        if (sousTitre != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sousTitre!, style: JText.small.copyWith(fontSize: 13.5))),
+                      ]),
+                    ),
+                    JIconButton(icon: JIcons.fermer, tooltip: 'Fermer', onPressed: () => Navigator.of(context).pop()),
+                  ]),
+                ),
+                const Divider(height: 1),
+                Expanded(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(24, 18, 24, 24), child: builder(context))),
+                if (actions != null) ...[
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                    child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: actions!(context)),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

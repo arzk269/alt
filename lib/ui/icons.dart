@@ -47,4 +47,13 @@ abstract final class JIcons {
   static const IconData telephone = LucideIcons.phone;
   static const IconData bouclier = LucideIcons.shieldCheck;
   static const IconData export = LucideIcons.fileDown;
+  static const IconData ecole = LucideIcons.school;
+  static const IconData message = LucideIcons.messageSquare;
+  static const IconData annonce = LucideIcons.megaphone;
+  static const IconData envoyer = LucideIcons.send;
+  static const IconData lienCopie = LucideIcons.link;
+  static const IconData ajouterPersonne = LucideIcons.userPlus;
+  static const IconData importer = LucideIcons.upload;
+  static const IconData boite = LucideIcons.inbox;
+  static const IconData entreprise = LucideIcons.building2;
 }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/telechargement.dart';
+import '../../data/cfa_repository.dart';
 import '../../data/functions.dart';
 import '../../data/repository.dart';
 import '../../ui/button.dart';
@@ -29,7 +30,9 @@ class ReglagesScreen extends ConsumerWidget {
       maxWidth: 760,
       children: [
         JCartouche(titre: 'Réglages', reference: 'Compte, utilisation et données'),
-        _Compte(),
+        PanneauCompte(),
+        SizedBox(height: 20),
+        _MonCfa(),
         SizedBox(height: 20),
         _Utilisation(),
         SizedBox(height: 20),
@@ -39,14 +42,15 @@ class ReglagesScreen extends ConsumerWidget {
   }
 }
 
-class _Compte extends ConsumerStatefulWidget {
-  const _Compte();
+/// Email, mot de passe et déconnexion. Partagé avec les réglages de l'espace CFA.
+class PanneauCompte extends ConsumerStatefulWidget {
+  const PanneauCompte({super.key});
 
   @override
-  ConsumerState<_Compte> createState() => _CompteState();
+  ConsumerState<PanneauCompte> createState() => _PanneauCompteState();
 }
 
-class _CompteState extends ConsumerState<_Compte> {
+class _PanneauCompteState extends ConsumerState<PanneauCompte> {
   bool _envoiVerif = false;
   bool _envoiMdp = false;
 
@@ -279,6 +283,86 @@ class _DonneesState extends ConsumerState<_Donnees> {
           ),
           JButton.danger(label: 'Supprimer', size: JButtonSize.small, onPressed: _supprimer),
         ]),
+      ]),
+    );
+  }
+}
+
+class _MonCfa extends ConsumerStatefulWidget {
+  const _MonCfa();
+
+  @override
+  ConsumerState<_MonCfa> createState() => _MonCfaState();
+}
+
+class _MonCfaState extends ConsumerState<_MonCfa> {
+  final _code = TextEditingController();
+  bool _envoi = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _rejoindre() {
+    final code = _code.text.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    if (code.length < 6) {
+      toastErreur('Le code d\'invitation fait 8 caractères.');
+      return;
+    }
+    context.go('/rejoindre/$code');
+  }
+
+  Future<void> _retirer(String cfaNom) async {
+    final ok = await confirmer(
+      context,
+      titre: 'Retirer ton accord ?',
+      message: '$cfaNom ne verra plus tes candidatures et vos échanges seront effacés. Tes candidatures restent dans ton espace. Tu pourras rejoindre ton CFA de nouveau avec son lien.',
+      confirmer: 'Retirer mon accord',
+      danger: true,
+    );
+    if (!ok) return;
+    setState(() => _envoi = true);
+    try {
+      await ref.read(functionsProvider).quitterCfa();
+      toastSucces('Ton suivi n\'est plus partagé avec $cfaNom.');
+    } catch (e) {
+      toastErreur(messageErreur(e));
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = ref.watch(rattachementProvider);
+    return JPanel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const JPanelHeader(titre: 'Mon CFA'),
+        if (r != null) ...[
+          JKeyValue(cle: 'CFA', valeur: r.cfaNom),
+          if (r.promoNom.isNotEmpty) JKeyValue(cle: 'Promo', valeur: r.promoNom),
+          if (r.rejointLe != null) JKeyValue(cle: 'Depuis le', valeur: dateCourte(r.rejointLe!)),
+          const SizedBox(height: 10),
+          Text(
+            'Ton CFA voit tes candidatures (entreprise, poste, statut, dates), le CV et la lettre envoyés, et tes coordonnées. Il ne voit jamais tes notes personnelles.',
+            style: JText.small.copyWith(fontSize: 13.5),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: JButton.secondary(label: 'Retirer mon accord', size: JButtonSize.small, loading: _envoi, onPressed: () => _retirer(r.cfaNom)),
+          ),
+        ] else ...[
+          Text('Ton CFA utilise Jalon ? Saisis le code qu\'il t\'a donné pour partager ton suivi avec ton chargé de relations entreprises.', style: JText.small.copyWith(fontSize: 13.5)),
+          const SizedBox(height: 12),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: JTextField(controller: _code, hint: 'Code d\'invitation', textCapitalization: TextCapitalization.characters, onSubmitted: (_) => _rejoindre())),
+            const SizedBox(width: 10),
+            JButton.secondary(label: 'Rejoindre', onPressed: _rejoindre),
+          ]),
+        ],
       ]),
     );
   }

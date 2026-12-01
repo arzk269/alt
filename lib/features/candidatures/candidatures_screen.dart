@@ -108,7 +108,7 @@ class _CandidaturesScreenState extends ConsumerState<CandidaturesScreen> {
             if (toutes.isEmpty)
               JEmptyState(
                 titre: 'Aucune candidature pour l\'instant',
-                message: 'Colle le lien ou le texte d\'une offre : Jalon l\'analyse, prépare ton CV et ta lettre, et l\'ajoute à ton suivi. Tu peux aussi suivre une candidature déjà envoyée.',
+                message: 'Colle le texte d\'une offre : Jalon l\'analyse, prépare ton CV et ta lettre, et l\'ajoute à ton suivi. Tu peux aussi suivre une candidature déjà envoyée.',
                 action: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
                   JButton(label: 'Analyser une offre', onPressed: () => context.go('/candidatures/nouvelle')),
                   JButton.secondary(label: 'Ajouter manuellement', onPressed: () => ajouterManuellement(context, ref)),

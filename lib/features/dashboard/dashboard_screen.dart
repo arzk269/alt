@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../data/cfa_repository.dart';
 import '../../data/models/candidature.dart';
 import '../../data/repository.dart';
 import '../../ui/button.dart';
@@ -35,6 +36,7 @@ class DashboardScreen extends ConsumerWidget {
           reference: majuscule(DateFormatFr.jour(maintenant)),
           actions: [JButton(label: 'Nouvelle candidature', icon: JIcons.nouvelle, onPressed: () => context.go('/candidatures/nouvelle'))],
         ),
+        const _BandeauCfa(),
         candidatures.when(
           loading: () => const Column(children: [JSkeletonPanel(lignes: 2), SizedBox(height: 16), JSkeletonPanel(lignes: 5)]),
           error: (_, _) => const JEmptyState(titre: 'Impossible de charger tes candidatures', message: 'Vérifie ta connexion puis recharge la page.'),
@@ -48,7 +50,7 @@ class DashboardScreen extends ConsumerWidget {
                 principal: [
                   JEmptyState(
                     titre: 'Ta première candidature commence ici',
-                    message: 'Colle le lien d\'une offre : Jalon la note par rapport à ton profil, prépare un CV et une lettre adaptés, puis suit les relances pour toi.',
+                    message: 'Colle le texte d\'une offre : Jalon la note par rapport à ton profil, prépare un CV et une lettre adaptés, puis suit les relances pour toi.',
                     action: JButton(label: 'Analyser une offre', icon: JIcons.flecheDroite, size: JButtonSize.large, onPressed: () => context.go('/candidatures/nouvelle')),
                   ),
                 ],
@@ -68,6 +70,38 @@ class DashboardScreen extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Nouveautés du CFA (messages, annonces, offres) quand l'apprenti y est rattaché.
+class _BandeauCfa extends ConsumerWidget {
+  const _BandeauCfa();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final r = ref.watch(rattachementProvider);
+    if (r == null) return const SizedBox.shrink();
+    final messages = ref.watch(nonLusApprentiProvider).valueOrNull ?? 0;
+    final lues = ref.watch(annoncesLuesProvider).valueOrNull ?? const <String>{};
+    final annonces = (ref.watch(annoncesApprentiProvider).valueOrNull ?? const []).where((a) => !lues.contains(a.id)).length;
+    if (messages == 0 && annonces == 0) return const SizedBox.shrink();
+    final parts = [
+      if (messages > 0) pluriel(messages, 'nouveau message', 'nouveaux messages'),
+      if (annonces > 0) pluriel(annonces, 'nouvelle annonce', 'nouvelles annonces'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(color: JColors.primairePale, borderRadius: JRadius.panel, border: Border.all(color: JColors.primaire.withValues(alpha: 0.25))),
+        child: Row(children: [
+          const Icon(JIcons.ecole, size: 18, color: JColors.primaireFonce),
+          const SizedBox(width: 10),
+          Expanded(child: Text('${r.cfaNom} : ${parts.join(' et ')}', style: JText.label.copyWith(color: JColors.primaireFonce))),
+          JButton.secondary(label: 'Ouvrir', size: JButtonSize.small, onPressed: () => context.go('/mon-cfa')),
+        ]),
+      ),
     );
   }
 }

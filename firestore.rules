@@ -10,10 +10,32 @@ service cloud.firestore {
     function tailleRaisonnable() {
       return request.resource.data.size() < 80;
     }
+    function modifie() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function membreDoc(cfaId) {
+      return /databases/$(database)/documents/cfas/$(cfaId)/membres/$(request.auth.uid);
+    }
+    function membre(cfaId) {
+      return connecte() && exists(membreDoc(cfaId));
+    }
+    function adminCfa(cfaId) {
+      return membre(cfaId) && get(membreDoc(cfaId)).data.role == 'admin';
+    }
+    function apprentiDe(cfaId) {
+      return connecte() && exists(/databases/$(database)/documents/cfas/$(cfaId)/apprentis/$(request.auth.uid));
+    }
+    function texteValide(champ, max) {
+      return request.resource.data[champ] is string && request.resource.data[champ].size() > 0 && request.resource.data[champ].size() <= max;
+    }
 
+    // Données de l'étudiant : lui seul y accède. Le rattachement au CFA est posé par le serveur.
     match /users/{uid} {
       allow read, delete: if proprietaire(uid);
-      allow create, update: if proprietaire(uid) && tailleRaisonnable();
+      allow create: if proprietaire(uid) && tailleRaisonnable()
+        && !request.resource.data.keys().hasAny(['cfa', 'accesCfa']);
+      allow update: if proprietaire(uid) && tailleRaisonnable()
+        && !modifie().hasAny(['cfa', 'accesCfa']);
 
       match /{collection}/{docId} {
         allow read: if proprietaire(uid);
@@ -34,9 +56,111 @@ service cloud.firestore {
         allow read: if proprietaire(uid);
         allow write: if false;
       }
+
+      match /offres_cfa/{offreId} {
+        allow read: if proprietaire(uid);
+        allow write: if false;
+      }
+    }
+
+    // Espace CFA : équipe (membres) et apprentis qui ont donné leur accord.
+    match /cfas/{cfaId} {
+      allow read: if membre(cfaId) || apprentiDe(cfaId);
+      allow update: if adminCfa(cfaId) && modifie().hasOnly(['nom', 'ville', 'seuilInactiviteJours']);
+      allow create, delete: if false;
+
+      match /membres/{membreUid} {
+        allow read: if membre(cfaId);
+        allow update: if adminCfa(cfaId) && membreUid != request.auth.uid && modifie().hasOnly(['role'])
+          && request.resource.data.role in ['admin', 'charge'];
+        allow create, delete: if false;
+      }
+
+      match /promos/{promoId} {
+        allow read: if membre(cfaId) || apprentiDe(cfaId);
+        allow create: if adminCfa(cfaId) && texteValide('nom', 120) && !request.resource.data.keys().hasAny(['code']);
+        allow update: if adminCfa(cfaId) && modifie().hasOnly(['nom', 'formation', 'rentree', 'archivee']);
+        allow delete: if adminCfa(cfaId);
+      }
+
+      match /invites/{email} {
+        allow read: if membre(cfaId);
+        allow create, update: if membre(cfaId) && request.resource.data.keys().hasOnly(['email', 'promoId', 'chargeId', 'rejoint', 'createdAt', 'uid', 'rejointLe'])
+          && request.resource.data.get('rejoint', false) == false;
+        allow delete: if membre(cfaId);
+      }
+
+      match /apprentis/{apprentiUid} {
+        allow read: if membre(cfaId) || proprietaire(apprentiUid);
+        allow update: if membre(cfaId) && modifie().hasOnly(['chargeId', 'promoId', 'nonLuCfa']);
+        allow create, delete: if false;
+
+        match /candidatures/{cid} {
+          allow read: if membre(cfaId);
+          allow write: if false;
+        }
+        match /documents/{did} {
+          allow read: if membre(cfaId);
+          allow write: if false;
+        }
+        match /notes/{nid} {
+          allow read: if membre(cfaId);
+          allow create: if membre(cfaId) && request.resource.data.auteurUid == request.auth.uid && texteValide('texte', 4000);
+          allow delete: if membre(cfaId) && resource.data.auteurUid == request.auth.uid;
+          allow update: if false;
+        }
+      }
+
+      match /fils/{apprentiUid} {
+        function lecteurFil() {
+          return membre(cfaId) || (proprietaire(apprentiUid) && apprentiDe(cfaId));
+        }
+        allow read: if lecteurFil();
+        allow update: if (membre(cfaId) && modifie().hasOnly(['nonLuCfa']) && request.resource.data.nonLuCfa == 0)
+          || (proprietaire(apprentiUid) && apprentiDe(cfaId) && modifie().hasOnly(['nonLuApprenti']) && request.resource.data.nonLuApprenti == 0);
+        allow create, delete: if false;
+
+        match /messages/{mid} {
+          allow read: if lecteurFil();
+          allow create: if texteValide('texte', 4000) && request.resource.data.auteurUid == request.auth.uid && (
+            (membre(cfaId) && request.resource.data.auteur == 'cfa')
+            || (proprietaire(apprentiUid) && apprentiDe(cfaId) && request.resource.data.auteur == 'apprenti'));
+          allow update, delete: if false;
+        }
+      }
+
+      match /annonces/{annonceId} {
+        allow read: if membre(cfaId) || apprentiDe(cfaId);
+        allow create: if membre(cfaId) && texteValide('titre', 150) && texteValide('texte', 6000)
+          && request.resource.data.auteurUid == request.auth.uid && request.resource.data.nbLectures == 0;
+        allow delete: if membre(cfaId);
+        allow update: if false;
+
+        match /lectures/{lecteurUid} {
+          allow read: if membre(cfaId) || proprietaire(lecteurUid);
+          allow create: if proprietaire(lecteurUid) && apprentiDe(cfaId);
+          allow update, delete: if false;
+        }
+      }
+
+      match /offres/{offreId} {
+        allow read: if membre(cfaId);
+        allow create, update: if membre(cfaId) && texteValide('entreprise', 120) && texteValide('poste', 200)
+          && texteValide('texte', 15000) && request.resource.data.destinataires is list && request.resource.data.destinataires.size() <= 500;
+        allow delete: if membre(cfaId);
+      }
+    }
+
+    // Codes d'invitation : lus et consommés uniquement par le serveur.
+    match /codes/{code} {
+      allow read, write: if false;
     }
 
     match /journal_ia/{id} {
+      allow read, write: if false;
+    }
+
+    match /mail/{id} {
       allow read, write: if false;
     }
   }

@@ -1,4 +1,5 @@
 import '../json.dart';
+import 'cfa.dart';
 import 'cv.dart';
 
 enum TypeContrat { alternance, stage }
@@ -274,6 +275,9 @@ class Profil {
     this.onboardingTermine = false,
     this.templateCv = 'cartouche',
     this.cvGeneral,
+    this.cfa,
+    this.accesCfa,
+    this.typeCompte = 'etudiant',
     this.updatedAt,
   });
 
@@ -300,7 +304,13 @@ class Profil {
   final bool onboardingTermine;
   final String templateCv;
   final CvContenu? cvGeneral;
+  final RattachementCfa? cfa;
+  final AccesCfa? accesCfa;
+  final String typeCompte;
   final DateTime? updatedAt;
+
+  bool get estEquipeCfa => accesCfa != null;
+  bool get attendEspaceCfa => accesCfa == null && typeCompte == 'cfa';
 
   String get nomComplet => '$prenom $nom'.trim();
   String get initiales => '${prenom.isNotEmpty ? prenom[0] : ''}${nom.isNotEmpty ? nom[0] : ''}'.toUpperCase();
@@ -355,6 +365,9 @@ class Profil {
         onboardingTermine: boolOf(m, 'onboardingTermine'),
         templateCv: str(m, 'templateCv', 'cartouche'),
         cvGeneral: mapOf(m, 'cvGeneral').isEmpty ? null : CvContenu.fromJson(mapOf(m, 'cvGeneral')),
+        cfa: mapOf(m, 'cfa')['cfaId'] == null ? null : RattachementCfa.fromJson(mapOf(m, 'cfa')),
+        accesCfa: mapOf(m, 'accesCfa')['cfaId'] == null ? null : AccesCfa.fromJson(mapOf(m, 'accesCfa')),
+        typeCompte: str(m, 'typeCompte', 'etudiant'),
         updatedAt: dateOf(m, 'updatedAt'),
       );
 }

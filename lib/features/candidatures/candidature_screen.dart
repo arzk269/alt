@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/format.dart';
 import '../../data/models/candidature.dart';
 import '../../data/models/profil.dart';
+import '../../data/cfa_repository.dart';
+import '../../data/models/cfa.dart';
 import '../../data/repository.dart';
 import '../../ui/button.dart';
 import '../../ui/field.dart';
@@ -67,7 +69,7 @@ class _Contenu extends ConsumerWidget {
       _PanneauDocuments(c: c),
       if (c.analyse != null) ...[const SizedBox(height: 20), _PanneauAnalyse(a: c.analyse!)],
     ];
-    final cote = [_PanneauInfos(c: c), const SizedBox(height: 20), _PanneauNotes(c: c)];
+    final cote = [_RemarquesCfa(c: c), _PanneauInfos(c: c), const SizedBox(height: 20), _PanneauNotes(c: c)];
 
     return JPage(
       maxWidth: 1120,
@@ -93,6 +95,36 @@ class _Contenu extends ConsumerWidget {
           ])
         else ...[...principal, const SizedBox(height: 20), ...cote],
       ],
+    );
+  }
+}
+
+/// Messages de l'équipe du CFA rattachés à cette candidature.
+class _RemarquesCfa extends ConsumerWidget {
+  const _RemarquesCfa({required this.c});
+  final Candidature c;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(rattachementProvider) == null) return const SizedBox.shrink();
+    final remarques = ref.watch(remarquesCandidatureProvider(c.id)).valueOrNull ?? const <Message>[];
+    if (remarques.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: JPanel(
+        color: JColors.primairePale,
+        borderColor: JColors.primairePale,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const JPanelHeader(titre: 'Remarques de ton CFA'),
+          for (final m in remarques.reversed.take(4)) ...[
+            Text([m.auteurNom, if (m.createdAt != null) relative(m.createdAt!)].where((t) => t.isNotEmpty).join(' · '), style: JText.small.copyWith(fontSize: 12)),
+            const SizedBox(height: 2),
+            Text(m.texte, style: JText.body.copyWith(fontSize: 13.5)),
+            const SizedBox(height: 10),
+          ],
+          Align(alignment: Alignment.centerLeft, child: JLink(label: 'Répondre dans Mon CFA', onTap: () => context.go('/mon-cfa'))),
+        ]),
+      ),
     );
   }
 }

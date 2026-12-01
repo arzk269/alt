@@ -27,6 +27,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _etape = 0;
   bool _enCours = false;
 
+  final _prenom = TextEditingController();
+  final _nom = TextEditingController();
+  bool _demanderIdentite = false;
   final _titre = TextEditingController();
   final _ville = TextEditingController();
   final _telephone = TextEditingController();
@@ -37,7 +40,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   void dispose() {
-    for (final c in [_titre, _ville, _telephone, _rythme, _duree]) {
+    for (final c in [_prenom, _nom, _titre, _ville, _telephone, _rythme, _duree]) {
       c.dispose();
     }
     super.dispose();
@@ -49,6 +52,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void _preremplir(Profil p) {
     if (_prerempli) return;
     _prerempli = true;
+    _prenom.text = p.prenom;
+    _nom.text = p.nom;
+    _demanderIdentite = _demanderIdentite || p.prenom.isEmpty || p.nom.isEmpty;
     _titre.text = p.titre;
     _ville.text = p.ville;
     _telephone.text = p.telephone;
@@ -60,12 +66,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _validerProfil() async {
+    if (_prenom.text.trim().isEmpty || _nom.text.trim().isEmpty) {
+      toastErreur('Indique ton prénom et ton nom.');
+      return;
+    }
     if (_titre.text.trim().isEmpty || _ville.text.trim().isEmpty) {
       toastErreur('Indique au moins ton titre et ta ville.');
       return;
     }
     setState(() => _enCours = true);
-    await ref.read(repositoryProvider)!.majProfil({'titre': _titre.text.trim(), 'ville': _ville.text.trim(), 'telephone': _telephone.text.trim()});
+    await ref.read(repositoryProvider)!.majProfil({
+      'prenom': _prenom.text.trim(),
+      'nom': _nom.text.trim(),
+      'titre': _titre.text.trim(),
+      'ville': _ville.text.trim(),
+      'telephone': _telephone.text.trim(),
+    });
     if (mounted) setState(() {
       _enCours = false;
       _etape = 1;
@@ -157,6 +173,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const Expanded(child: Divider()),
       ]),
       const SizedBox(height: 20),
+      if (_demanderIdentite) ...[
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: JTextField(label: 'Prénom', controller: _prenom, autofillHints: const [AutofillHints.givenName])),
+          const SizedBox(width: 12),
+          Expanded(child: JTextField(label: 'Nom', controller: _nom, autofillHints: const [AutofillHints.familyName])),
+        ]),
+        const SizedBox(height: 14),
+      ],
       JTextField(label: 'Titre', controller: _titre, hint: 'Élève ingénieur en mécanique', helper: 'Il apparaît sous ton nom sur le CV.', autofocus: true),
       const SizedBox(height: 14),
       JTextField(label: 'Ville', controller: _ville, hint: 'Lyon', autofillHints: const [AutofillHints.addressCity]),
@@ -218,7 +242,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _etapeOffre() {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _entete('Ta première offre', 'Colle le lien d\'une annonce qui te plaît : tu obtiens une note, puis un CV et une lettre adaptés en moins d\'une minute.'),
+      _entete('Ta première offre', 'Colle le texte d\'une annonce qui te plaît : tu obtiens une note, puis un CV et une lettre adaptés en moins d\'une minute.'),
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: JColors.papier, borderRadius: JRadius.control, border: Border.all(color: JColors.trait)),

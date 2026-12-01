@@ -76,34 +76,68 @@ class JSegmented<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: JColors.surfaceAlt, borderRadius: JRadius.control, border: Border.all(color: JColors.trait)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: items.map((it) {
-          final sel = it.$1 == value;
-          return MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: () => onChanged(it.$1),
-              child: AnimatedContainer(
-                duration: JMotion.fast,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: sel ? JColors.surface : Colors.transparent,
-                  borderRadius: JRadius.small,
-                  boxShadow: sel ? const [BoxShadow(color: Color(0x1416181D), blurRadius: 2, offset: Offset(0, 1))] : null,
-                ),
-                child: Text(it.$2, style: JText.body.copyWith(fontSize: 13, fontWeight: sel ? FontWeight.w600 : FontWeight.w500, color: sel ? JColors.encre : JColors.gris)),
-              ),
+  static const _style = TextStyle(fontFamily: JText.sans, fontSize: 13, fontWeight: FontWeight.w600);
+
+  double _largeurNaturelle() {
+    var total = 4.0;
+    for (final it in items) {
+      final tp = TextPainter(text: TextSpan(text: it.$2, style: _style), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+      total += tp.width + 24;
+    }
+    return total;
+  }
+
+  Widget _segment(T v, String libelle, {bool pleineLargeur = false}) {
+    final sel = v == value;
+    return Semantics(
+      button: true,
+      selected: sel,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => onChanged(v),
+          child: AnimatedContainer(
+            duration: JMotion.fast,
+            width: pleineLargeur ? double.infinity : null,
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: pleineLargeur ? 9 : 6),
+            decoration: BoxDecoration(
+              color: sel ? JColors.surface : Colors.transparent,
+              borderRadius: JRadius.small,
+              boxShadow: sel ? const [BoxShadow(color: Color(0x1414152B), blurRadius: 2, offset: Offset(0, 1))] : null,
             ),
-          );
-        }).toList(),
+            child: Row(mainAxisSize: pleineLargeur ? MainAxisSize.max : MainAxisSize.min, children: [
+              Flexible(
+                child: Text(
+                  libelle,
+                  style: JText.body.copyWith(fontSize: 13, fontWeight: sel ? FontWeight.w600 : FontWeight.w500, color: sel ? JColors.primaireFonce : JColors.gris),
+                ),
+              ),
+              if (pleineLargeur && sel) ...[const SizedBox(width: 8), const Icon(JIcons.valider, size: 14, color: JColors.primaire)],
+            ]),
+          ),
+        ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final decoration = BoxDecoration(color: JColors.surfaceAlt, borderRadius: JRadius.control, border: Border.all(color: JColors.trait));
+    return LayoutBuilder(builder: (context, c) {
+      // Trop étroit pour une ligne : les choix passent les uns sous les autres.
+      if (c.hasBoundedWidth && _largeurNaturelle() > c.maxWidth) {
+        return Container(
+          padding: const EdgeInsets.all(2),
+          decoration: decoration,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final it in items) _segment(it.$1, it.$2, pleineLargeur: true)]),
+        );
+      }
+      return Container(
+        padding: const EdgeInsets.all(2),
+        decoration: decoration,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [for (final it in items) _segment(it.$1, it.$2)]),
+      );
+    });
   }
 }
 

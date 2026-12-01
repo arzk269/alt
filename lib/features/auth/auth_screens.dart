@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/session.dart';
 import '../../data/repository.dart';
 import '../../demo/demo.dart';
 import '../../ui/button.dart';
@@ -86,8 +89,8 @@ class _ReglesMdp extends StatelessWidget {
 
 bool emailValide(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(s.trim());
 
-class _AuthLayout extends StatelessWidget {
-  const _AuthLayout({required this.titre, required this.sousTitre, required this.children});
+class CadreAuth extends StatelessWidget {
+  const CadreAuth({super.key, required this.titre, required this.sousTitre, required this.children});
   final String titre;
   final String sousTitre;
   final List<Widget> children;
@@ -294,7 +297,9 @@ class _ConnexionScreenState extends ConsumerState<ConnexionScreen> {
     });
     try {
       final cred = await ref.read(authProvider).signInWithEmailAndPassword(email: _email.text.trim(), password: _mdp.text);
-      await JalonRepository(ref.read(firestoreProvider), cred.user!.uid).creerProfilSiAbsent(email: cred.user!.email ?? _email.text.trim());
+      final identite = identiteDepuis(cred.user!.displayName);
+      await JalonRepository(ref.read(firestoreProvider), cred.user!.uid)
+          .creerProfilSiAbsent(email: cred.user!.email ?? _email.text.trim(), prenom: identite.prenom, nom: identite.nom);
       TextInput.finishAutofillContext();
     } catch (e) {
       if (mounted) setState(() => _erreur = messageAuth(e));
@@ -305,7 +310,7 @@ class _ConnexionScreenState extends ConsumerState<ConnexionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return _AuthLayout(
+    return CadreAuth(
       titre: 'Connexion',
       sousTitre: 'Reprends ta recherche là où tu l\'as laissée.',
       children: [
@@ -328,7 +333,7 @@ class _ConnexionScreenState extends ConsumerState<ConnexionScreen> {
         ),
         const SizedBox(height: 8),
         Align(alignment: Alignment.centerRight, child: JLink(label: 'Mot de passe oublié ?', onTap: () => context.go('/mot-de-passe-oublie'), style: JText.small.copyWith(fontSize: 13))),
-        if (_erreur != null) ...[const SizedBox(height: 12), _MessageErreur(_erreur!)],
+        if (_erreur != null) ...[const SizedBox(height: 12), MessageErreurAuth(_erreur!)],
         const SizedBox(height: 20),
         JButton(label: 'Se connecter', onPressed: _connecter, loading: _chargement, size: JButtonSize.large, expand: true),
         const SizedBox(height: 24),
@@ -354,6 +359,7 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
   final _email = TextEditingController();
   final _mdp = TextEditingController();
   final _mdp2 = TextEditingController();
+  bool _equipeCfa = false;
   bool _accepte = false;
   bool _chargement = false;
   String? _erreur;
@@ -395,7 +401,7 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
       final cred = await ref.read(authProvider).createUserWithEmailAndPassword(email: _email.text.trim(), password: _mdp.text);
       await cred.user!.updateDisplayName('${_prenom.text.trim()} ${_nom.text.trim()}');
       await JalonRepository(ref.read(firestoreProvider), cred.user!.uid)
-          .creerProfilSiAbsent(email: _email.text.trim(), prenom: _prenom.text.trim(), nom: _nom.text.trim());
+          .creerProfilSiAbsent(email: _email.text.trim(), prenom: _prenom.text.trim(), nom: _nom.text.trim(), typeCompte: _equipeCfa ? 'cfa' : 'etudiant');
       try {
         await cred.user!.sendEmailVerification();
       } catch (_) {}
@@ -414,10 +420,21 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
       JTextField(label: 'Prénom', controller: _prenom, autofillHints: const [AutofillHints.givenName], textCapitalization: TextCapitalization.words, autofocus: true),
       JTextField(label: 'Nom', controller: _nom, autofillHints: const [AutofillHints.familyName], textCapitalization: TextCapitalization.words),
     ];
-    return _AuthLayout(
+    final invite = codeInvitationEnAttente.value != null;
+    return CadreAuth(
       titre: 'Créer un compte',
-      sousTitre: 'Gratuit. Ton profil sert à générer chaque CV et chaque lettre.',
+      sousTitre: invite
+          ? 'Crée ton compte pour accepter l\'invitation reçue.'
+          : (_equipeCfa ? 'Pour suivre les apprentis de ton CFA.' : 'Gratuit. Ton profil sert à générer chaque CV et chaque lettre.'),
       children: [
+        if (!invite) ...[
+          JSegmented<bool>(
+            items: const [(false, 'Je cherche une alternance ou un stage'), (true, 'Je travaille dans un CFA')],
+            value: _equipeCfa,
+            onChanged: (v) => setState(() => _equipeCfa = v),
+          ),
+          const SizedBox(height: 20),
+        ],
         if (telephone) ...[noms[0], const SizedBox(height: 16), noms[1]] else Row(children: [Expanded(child: noms[0]), const SizedBox(width: 12), Expanded(child: noms[1])]),
         const SizedBox(height: 16),
         JTextField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email]),
@@ -452,7 +469,7 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
           padding: const EdgeInsets.only(left: 28, top: 2),
           child: JLink(label: 'Lire la politique', onTap: () => afficherConfidentialite(context), style: JText.small.copyWith(fontSize: 13)),
         ),
-        if (_erreur != null) ...[const SizedBox(height: 12), _MessageErreur(_erreur!)],
+        if (_erreur != null) ...[const SizedBox(height: 12), MessageErreurAuth(_erreur!)],
         const SizedBox(height: 20),
         JButton(label: 'Créer mon compte', onPressed: _inscrire, loading: _chargement, size: JButtonSize.large, expand: true),
         const SizedBox(height: 24),
@@ -516,7 +533,7 @@ class _MotDePasseOublieScreenState extends ConsumerState<MotDePasseOublieScreen>
 
   @override
   Widget build(BuildContext context) {
-    return _AuthLayout(
+    return CadreAuth(
       titre: 'Mot de passe oublié',
       sousTitre: 'On t\'envoie un lien pour en choisir un nouveau.',
       children: [
@@ -529,7 +546,7 @@ class _MotDePasseOublieScreenState extends ConsumerState<MotDePasseOublieScreen>
           )
         else ...[
           JTextField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], onSubmitted: (_) => _envoyer(), autofocus: true),
-          if (_erreur != null) ...[const SizedBox(height: 12), _MessageErreur(_erreur!)],
+          if (_erreur != null) ...[const SizedBox(height: 12), MessageErreurAuth(_erreur!)],
           const SizedBox(height: 20),
           JButton(label: 'Envoyer le lien', onPressed: _envoyer, loading: _chargement, size: JButtonSize.large, expand: true),
         ],
@@ -540,8 +557,8 @@ class _MotDePasseOublieScreenState extends ConsumerState<MotDePasseOublieScreen>
   }
 }
 
-class _MessageErreur extends StatelessWidget {
-  const _MessageErreur(this.message);
+class MessageErreurAuth extends StatelessWidget {
+  const MessageErreurAuth(this.message, {super.key});
   final String message;
 
   @override
@@ -555,3 +572,115 @@ class _MessageErreur extends StatelessWidget {
 }
 
 void toastVerificationEnvoyee() => toastSucces('Email de vérification envoyé.');
+
+class VerificationEmailScreen extends ConsumerStatefulWidget {
+  const VerificationEmailScreen({super.key});
+
+  @override
+  ConsumerState<VerificationEmailScreen> createState() => _VerificationEmailScreenState();
+}
+
+class _VerificationEmailScreenState extends ConsumerState<VerificationEmailScreen> {
+  Timer? _surveillance;
+  Timer? _decompte;
+  int _attente = 0;
+  bool _verification = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _surveillance = Timer.periodic(const Duration(seconds: 5), (_) => _verifier(silencieux: true));
+  }
+
+  @override
+  void dispose() {
+    _surveillance?.cancel();
+    _decompte?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _verifier({bool silencieux = false}) async {
+    final user = ref.read(authProvider).currentUser;
+    if (user == null) return;
+    if (!silencieux) setState(() => _verification = true);
+    try {
+      await user.reload();
+      final frais = ref.read(authProvider).currentUser;
+      if (frais != null && frais.emailVerified) {
+        await frais.getIdToken(true);
+        emailConfirme.value = true;
+        if (mounted) context.go('/');
+        return;
+      }
+      if (!silencieux && mounted) setState(() => _message = 'Ton adresse n\'est pas encore confirmée. Clique sur le lien reçu par email, puis réessaie.');
+    } catch (_) {
+      if (!silencieux && mounted) setState(() => _message = 'Vérification impossible pour le moment. Réessaie dans un instant.');
+    } finally {
+      if (!silencieux && mounted) setState(() => _verification = false);
+    }
+  }
+
+  Future<void> _renvoyer() async {
+    final user = ref.read(authProvider).currentUser;
+    if (user == null || _attente > 0) return;
+    try {
+      await user.sendEmailVerification();
+      toastSucces('Email renvoyé à ${user.email}.');
+      setState(() => _attente = 60);
+      _decompte?.cancel();
+      _decompte = Timer.periodic(const Duration(seconds: 1), (t) {
+        if (!mounted) return t.cancel();
+        setState(() => _attente--);
+        if (_attente <= 0) t.cancel();
+      });
+    } on FirebaseAuthException catch (e) {
+      toastErreur(e.code == 'too-many-requests' ? 'Trop de demandes. Attends quelques minutes avant de renvoyer l\'email.' : 'Envoi impossible pour le moment.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final email = ref.watch(utilisateurProvider).valueOrNull?.email ?? '';
+    return CadreAuth(
+      titre: 'Confirme ton adresse email',
+      sousTitre: 'Une dernière étape avant d\'accéder à Jalon.',
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: JColors.primairePale, borderRadius: JRadius.panel),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(JIcons.email, size: 20, color: JColors.primaire),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text.rich(TextSpan(children: [
+                const TextSpan(text: 'On a envoyé un lien de confirmation à '),
+                TextSpan(text: email, style: JText.bodyStrong),
+                const TextSpan(text: '. Clique dessus, la page se mettra à jour toute seule. Pense à regarder dans tes indésirables.'),
+              ]), style: JText.body.copyWith(fontSize: 14)),
+            ),
+          ]),
+        ),
+        if (_message != null) ...[const SizedBox(height: 12), MessageErreurAuth(_message!)],
+        const SizedBox(height: 20),
+        JButton(label: 'J\'ai confirmé mon adresse', onPressed: _verifier, loading: _verification, size: JButtonSize.large, expand: true),
+        const SizedBox(height: 10),
+        JButton.secondary(
+          label: _attente > 0 ? 'Renvoyer l\'email (${_attente}s)' : 'Renvoyer l\'email',
+          onPressed: _attente > 0 ? null : _renvoyer,
+          expand: true,
+        ),
+        const SizedBox(height: 24),
+        Center(
+          child: JLink(
+            label: 'Utiliser une autre adresse',
+            onTap: () async {
+              await ref.read(authProvider).signOut();
+              if (context.mounted) context.go('/inscription');
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

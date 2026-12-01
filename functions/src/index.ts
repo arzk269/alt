@@ -4,13 +4,13 @@ import {setGlobalOptions} from "firebase-functions/v2";
 import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
 
 import {ANTHROPIC_API_KEY, LIMITES, MODELES, REGION} from "./config";
-import {recupererOffre} from "./offre";
 import {chargerProfil, decrireRecherche, formaterProfil, idsValides, nomComplet, rechercheActive} from "./profil";
 import {
   OUTIL_ANALYSE, OUTIL_DECOUPAGE, OUTIL_IMPORT, OUTIL_LETTRE, OUTIL_REDACTION,
   SYSTEME_ANALYSE, SYSTEME_DECOUPAGE, SYSTEME_IMPORT, SYSTEME_REDACTION,
 } from "./prompts";
 import {consommerQuota, journaliser, rembourserQuota} from "./quota";
+import {detacherApprenti, quitterEquipe} from "./cfa";
 
 admin.initializeApp();
 setGlobalOptions({region: REGION, maxInstances: 10});
@@ -68,12 +68,12 @@ const s = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 export const analyserOffre = onCall(options, async (req) => {
   const uid = uidDe(req);
   const data = (req.data ?? {}) as Donnees;
-  let offre = texte(data.texte, LIMITES.texteOffreMax);
-  const lien = texte(data.lien, 2000);
+  const offre = texte(data.texte, LIMITES.texteOffreMax);
+  const lienBrut = texte(data.lien, 2000);
+  const lien = /^https?:\/\/\S+$/.test(lienBrut) ? lienBrut : "";
   const rechercheId = typeof data.rechercheId === "string" ? data.rechercheId : null;
 
-  if (!offre && !lien) throw new HttpsError("invalid-argument", "Colle le lien ou le texte de l'offre.");
-  if (!offre && lien) offre = (await recupererOffre(lien)).texte;
+  if (!offre) throw new HttpsError("invalid-argument", "Colle le texte de l'offre.");
   if (offre.length < LIMITES.texteOffreMin) throw new HttpsError("invalid-argument", "Le texte de l'offre est trop court pour être analysé. Colle l'annonce complète.");
 
   await consommerQuota(uid, "analyses");
@@ -286,6 +286,8 @@ export const importerCv = onCall({...options, timeoutSeconds: 180, memory: "1GiB
 export const supprimerCompte = onCall({timeoutSeconds: 120}, async (req) => {
   const uid = uidDe(req);
   const db = admin.firestore();
+  await detacherApprenti(uid);
+  await quitterEquipe(uid);
   await db.recursiveDelete(db.collection("users").doc(uid));
   await admin.storage().bucket().deleteFiles({prefix: `profils/${uid}/`}).catch(() => undefined);
   const journal = await db.collection("journal_ia").where("uid", "==", uid).get();
@@ -295,3 +297,8 @@ export const supprimerCompte = onCall({timeoutSeconds: 120}, async (req) => {
   await admin.auth().deleteUser(uid);
   return {ok: true};
 });
+
+export {
+  apercuInvitation, creerCodeInvitation, creerEspaceCfa, quitterCfa, rejoindreCfa, retirerMembre,
+  surAnnonce, surInvite, surLecture, surMessage, surOffre, surSuppressionPromo, syncCandidature, syncCvEnvoye, syncProfil,
+} from "./cfa";

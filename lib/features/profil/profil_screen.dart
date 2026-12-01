@@ -73,6 +73,7 @@ class _ProfilScreenState extends ConsumerState<ProfilScreen> {
           actions: [
             JButton.secondary(label: 'Importer un CV', icon: JIcons.telecharger, onPressed: () => importerCv(context, ref)),
             JButton.secondary(label: 'Voir mon CV', icon: JIcons.fichier, onPressed: () => context.go('/cv')),
+            if (context.estTelephone) JButton.ghost(label: 'Réglages', icon: JIcons.reglages, onPressed: () => context.go('/reglages')),
           ],
         );
         final completudeW = _PanneauCompletude(completude: completude, onConseil: _allerA);
@@ -732,8 +733,8 @@ class _IdentiteState extends ConsumerState<_Identite> {
       ]),
       const SizedBox(height: 20),
       ligne([
-        JTextField(label: 'Prénom', initialValue: p.prenom, autofillHints: const [AutofillHints.givenName], onBlur: (v) => _maj('prenom', v, p.prenom)),
-        JTextField(label: 'Nom', initialValue: p.nom, autofillHints: const [AutofillHints.familyName], onBlur: (v) => _maj('nom', v, p.nom)),
+        JTextField(key: ValueKey('prenom-${p.prenom.isEmpty}'), label: 'Prénom', initialValue: p.prenom, autofillHints: const [AutofillHints.givenName], onBlur: (v) => _maj('prenom', v, p.prenom)),
+        JTextField(key: ValueKey('nom-${p.nom.isEmpty}'), label: 'Nom', initialValue: p.nom, autofillHints: const [AutofillHints.familyName], onBlur: (v) => _maj('nom', v, p.nom)),
       ]),
       const SizedBox(height: 16),
       JTextField(

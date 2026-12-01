@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/cfa_repository.dart';
 import '../../data/functions.dart';
+import '../../data/models/cfa.dart';
 import '../../data/models/candidature.dart';
 import '../../data/models/profil.dart';
 import '../../data/repository.dart';
@@ -23,13 +25,14 @@ import 'candidatures_screen.dart';
 
 enum _Etape { offre, analyse, documents }
 
-enum _Source { lien, texte }
-
 class NouvelleCandidatureScreen extends ConsumerStatefulWidget {
-  const NouvelleCandidatureScreen({super.key, this.analyseInitiale});
+  const NouvelleCandidatureScreen({super.key, this.analyseInitiale, this.offreId});
 
   /// Permet d'ouvrir directement l'étape d'analyse (tests et reprise).
   final Analyse? analyseInitiale;
+
+  /// Offre partagée par le CFA, utilisée pour préremplir le texte.
+  final String? offreId;
 
   @override
   ConsumerState<NouvelleCandidatureScreen> createState() => _NouvelleCandidatureScreenState();
@@ -37,7 +40,6 @@ class NouvelleCandidatureScreen extends ConsumerStatefulWidget {
 
 class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureScreen> {
   _Etape _etape = _Etape.offre;
-  _Source _source = _Source.lien;
   final _lien = TextEditingController();
   final _texte = TextEditingController();
   String? _rechercheId;
@@ -54,6 +56,22 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
       _analyse = a;
       _etape = _Etape.analyse;
     }
+    if (widget.offreId != null) _preremplirAvecOffre(widget.offreId!);
+  }
+
+  OffrePartagee? _offreCfa;
+
+  Future<void> _preremplirAvecOffre(String id) async {
+    try {
+      final offres = await ref.read(offresRecuesProvider.future);
+      final o = offres.where((o) => o.id == id).firstOrNull;
+      if (o == null || !mounted) return;
+      setState(() {
+        _offreCfa = o;
+        if (_texte.text.trim().isEmpty) _texte.text = o.texte;
+        if (_lien.text.trim().isEmpty) _lien.text = o.lien;
+      });
+    } catch (_) {}
   }
 
   @override
@@ -74,11 +92,7 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
   Future<void> _analyser() async {
     final lien = _lien.text.trim();
     final texte = _texte.text.trim();
-    if (_source == _Source.lien && !RegExp(r'^https?://\S+\.\S+').hasMatch(lien)) {
-      setState(() => _erreur = 'Colle l\'adresse complète de l\'offre, commençant par https://');
-      return;
-    }
-    if (_source == _Source.texte && texte.length < 200) {
+    if (texte.length < 200) {
       setState(() => _erreur = 'Le texte est trop court pour être analysé. Copie l\'offre entière, missions et profil recherché compris.');
       return;
     }
@@ -88,8 +102,8 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
     });
     try {
       final a = await ref.read(functionsProvider).analyserOffre(
-            lien: _source == _Source.lien ? lien : '',
-            texte: _source == _Source.texte ? texte : '',
+            lien: lien,
+            texte: texte,
             rechercheId: _recherche?.id,
           );
       if (!mounted) return;
@@ -100,11 +114,7 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
       });
     } catch (e) {
       if (!mounted) return;
-      final message = messageErreur(e);
-      setState(() {
-        _erreur = message;
-        if (_source == _Source.lien && message.toLowerCase().contains('lien')) _source = _Source.texte;
-      });
+      setState(() => _erreur = messageErreur(e));
     } finally {
       if (mounted) setState(() => _enCours = false);
     }
@@ -189,37 +199,50 @@ class _NouvelleCandidatureScreenState extends ConsumerState<NouvelleCandidatureS
     return JPanel(
       key: const ValueKey('offre'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const JPanelHeader(titre: 'L\'offre', sousTitre: 'Colle le lien de l\'annonce. Si le site bloque la lecture, colle directement le texte.'),
+        const JPanelHeader(titre: 'L\'offre', sousTitre: 'Copie tout le texte de l\'annonce : intitulé, missions, profil recherché, lieu et dates.'),
+        if (_offreCfa != null) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: JColors.primairePale, borderRadius: JRadius.control),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(JIcons.ecole, size: 16, color: JColors.primaireFonce),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${_offreCfa!.poste} chez ${_offreCfa!.entreprise}, partagée par ${_offreCfa!.auteurNom.isEmpty ? 'ton CFA' : _offreCfa!.auteurNom}.${_offreCfa!.mot.isEmpty ? '' : ' « ${_offreCfa!.mot} »'}',
+                  style: JText.body.copyWith(fontSize: 13.5, color: JColors.primaireFonce),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+        ],
+        JTextArea(
+          label: 'Texte de l\'offre',
+          controller: _texte,
+          hint: 'Colle ici le texte complet de l\'annonce…',
+          minLines: 9,
+          maxLines: 20,
+          onChanged: (_) => setState(() => _erreur = null),
+        ),
+        const SizedBox(height: 4),
         Align(
-          alignment: Alignment.centerLeft,
-          child: JSegmented<_Source>(
-            items: const [(_Source.lien, 'Lien'), (_Source.texte, 'Texte de l\'offre')],
-            value: _source,
-            onChanged: (s) => setState(() {
-              _source = s;
-              _erreur = null;
-            }),
+          alignment: Alignment.centerRight,
+          child: Text(
+            _texte.text.trim().length < 200 ? '${_texte.text.trim().length} / 200 caractères minimum' : '${_texte.text.trim().length} caractères',
+            style: JText.monoSmall.copyWith(color: _texte.text.trim().length < 200 ? JColors.gris : JColors.vert),
           ),
         ),
-        const SizedBox(height: 16),
-        if (_source == _Source.lien)
-          JTextField(
-            label: 'Adresse de l\'offre',
-            controller: _lien,
-            hint: 'https://www.welcometothejungle.com/…',
-            keyboardType: TextInputType.url,
-            prefixIcon: JIcons.lien,
-            autofocus: true,
-            onSubmitted: (_) => _analyser(),
-          )
-        else
-          JTextArea(
-            label: 'Texte de l\'offre',
-            controller: _texte,
-            hint: 'Intitulé, entreprise, missions, profil recherché, lieu, dates…',
-            minLines: 8,
-            maxLines: 18,
-          ),
+        const SizedBox(height: 12),
+        JTextField(
+          label: 'Lien de l\'annonce',
+          controller: _lien,
+          optional: true,
+          hint: 'https://…',
+          helper: 'Pour retrouver l\'annonce plus tard. Jalon n\'ouvre pas ce lien, il analyse uniquement le texte collé.',
+          keyboardType: TextInputType.url,
+          prefixIcon: JIcons.lien,
+        ),
         if (_erreur != null) ...[const SizedBox(height: 12), _Alerte(texte: _erreur!)],
         if (actives.length > 1) ...[
           const SizedBox(height: 16),

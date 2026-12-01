@@ -18,8 +18,11 @@ class JalonApp extends ConsumerWidget {
     // Compte sans document de profil (création interrompue) : on le crée.
     ref.listen(profilProvider, (_, suivant) {
       final user = ref.read(utilisateurProvider).valueOrNull;
-      if (!modeDemo && user != null && suivant.hasValue && suivant.value == null) {
-        ref.read(repositoryProvider)?.creerProfilSiAbsent(email: user.email ?? '', prenom: (user.displayName ?? '').split(' ').first);
+      final p = suivant.valueOrNull;
+      final incomplet = p == null || p.prenom.isEmpty || p.nom.isEmpty;
+      if (!modeDemo && user != null && suivant.hasValue && incomplet && (p == null || (user.displayName ?? '').trim().isNotEmpty)) {
+        final identite = identiteDepuis(user.displayName);
+        ref.read(repositoryProvider)?.creerProfilSiAbsent(email: user.email ?? '', prenom: identite.prenom, nom: identite.nom);
       }
     });
     return MaterialApp.router(
