@@ -398,12 +398,20 @@ class _InscriptionScreenState extends ConsumerState<InscriptionScreen> {
       return;
     }
     try {
-      final cred = await ref.read(authProvider).createUserWithEmailAndPassword(email: _email.text.trim(), password: _mdp.text);
-      await cred.user!.updateDisplayName('${_prenom.text.trim()} ${_nom.text.trim()}');
-      await JalonRepository(ref.read(firestoreProvider), cred.user!.uid)
-          .creerProfilSiAbsent(email: _email.text.trim(), prenom: _prenom.text.trim(), nom: _nom.text.trim(), typeCompte: _equipeCfa ? 'cfa' : 'etudiant');
+      final auth = ref.read(authProvider);
+      final cred = await auth.createUserWithEmailAndPassword(email: _email.text.trim(), password: _mdp.text);
+      final user = cred.user!;
+      // L'email de confirmation part en premier : rien après ne doit pouvoir l'empêcher.
       try {
-        await cred.user!.sendEmailVerification();
+        await auth.setLanguageCode('fr');
+        await user.sendEmailVerification();
+      } catch (_) {
+        toastErreur('L\'email de confirmation n\'a pas pu partir. Utilise « Renvoyer l\'email » dans un instant.');
+      }
+      try {
+        await user.updateDisplayName('${_prenom.text.trim()} ${_nom.text.trim()}');
+        await JalonRepository(ref.read(firestoreProvider), user.uid)
+            .creerProfilSiAbsent(email: _email.text.trim(), prenom: _prenom.text.trim(), nom: _nom.text.trim(), typeCompte: _equipeCfa ? 'cfa' : 'etudiant');
       } catch (_) {}
       TextInput.finishAutofillContext();
     } catch (e) {
@@ -625,6 +633,7 @@ class _VerificationEmailScreenState extends ConsumerState<VerificationEmailScree
     final user = ref.read(authProvider).currentUser;
     if (user == null || _attente > 0) return;
     try {
+      await ref.read(authProvider).setLanguageCode('fr');
       await user.sendEmailVerification();
       toastSucces('Email renvoyé à ${user.email}.');
       setState(() => _attente = 60);
