@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/telechargement.dart';
@@ -274,6 +275,16 @@ class PastilleSituationCliquable extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
         message: 'Voir les candidatures',
-        child: PastilleSituation(situation: apprenti.situation, onTap: () => ouvrirCandidaturesApprenti(context, apprenti)),
+        child: PastilleSituation(
+          situation: apprenti.situation,
+          onTap: () => ouvrirCandidaturesApprenti(
+            context,
+            apprenti,
+            onRemarque: (_) {
+              Navigator.of(context, rootNavigator: true).pop();
+              context.go('/cfa/apprentis/${apprenti.uid}?onglet=echanges');
+            },
+          ),
+        ),
       );
 }
