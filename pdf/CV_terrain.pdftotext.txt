@@ -1,0 +1,61 @@
+Inès Laurent
+Élève ingénieure en mécanique et énergétique
+Paris, France · +33 6 12 34 56 78 · ines.laurent@email.fr · linkedin.com/in/ines-laurent · github.com/ineslaurent
+Alternance de 24 mois à partir de septembre 2027, rythme 3 semaines entreprise / 1 semaine école
+
+PROFIL
+
+Je réalise des simulations thermiques et structurelles par éléments finis sous Ansys Mechanical et je cherche une
+alternance en bureau d'études calcul, pour dimensionner des pièces soumises à des chargements
+thermomécaniques.
+COMPÉTENCES TECHNIQUES
+
+Simulation : Ansys Mechanical (avancé), Ansys Fluent (intermédiaire)
+CAO : SolidWorks (avancé), CATIA V5 (intermédiaire)
+Programmation : Python (avancé), MATLAB (intermédiaire)
+Méthodes : méthode des éléments finis (MEF), résistance des matériaux (RDM), cotation ISO GPS
+CERTIFICATIONS ET PERMIS
+
+Habilitation électrique B0H0V (2025) · Sauveteur secouriste du travail, SST (2025) · Permis B, véhiculé
+EXPÉRIENCE PROFESSIONNELLE
+
+Stagiaire ingénieure calcul
+Vectral Industries, Toulouse, France · Avril 2026 – Juillet 2026, stage de 4 mois
+• Automatisé le post-traitement des résultats en Python, ce qui a réduit de 3 h à 20 min la production de chaque
+note de calcul.
+• Rédigé la note de justification, validée par le responsable du bureau d'études.
+• Modélisé sous Ansys Mechanical un support moteur en aluminium soumis à des chargements thermiques et
+vibratoires.
+Opératrice de maintenance (stage ouvrier)
+Ferrovia Services, Villeneuve-Saint-Georges, France · Juin 2025 – Juillet 2025, stage de 2 mois
+• Réalisé la maintenance préventive des bogies dans une équipe de 6 techniciens, en appliquant les procédures
+de consignation.
+FORMATION
+
+Master Mécanique, parcours Énergétique
+Sorbonne Université, Paris, France · Septembre 2026 – Juin 2028
+En cours (M1). Modules : éléments finis, transferts thermiques, mécanique des fluides numérique, vibrations
+Licence Mécanique
+Sorbonne Université, Paris, France · Septembre 2023 – Juin 2026
+Mention Bien
+PROJETS
+
+Dimensionnement d'une poutre de pont roulant
+Projet académique, équipe de 3 · Février 2026 – Mai 2026
+• Calcul analytique en RDM recoupé par simulation Ansys : écart inférieur à 4 % sur la flèche.
+Simulation de l'écoulement autour d'un profil NACA 0012
+Projet personnel · Octobre 2025 – Décembre 2025
+• Coefficient de portance calculé sous OpenFOAM, à 5 % des données expérimentales.
+LANGUES
+
+Français : langue maternelle · Anglais : courant, C1 (TOEIC 945/990, 2026) · Espagnol : intermédiaire, B1
+ENGAGEMENTS ASSOCIATIFS
+
+Membre du pôle châssis
+Équipe Formula Student de l'université · Septembre 2024 – aujourd'hui
+Dimensionnement des triangles de suspension et suivi des essais de rigidité.
+CENTRES D'INTÉRÊT
+
+Course à pied (semi-marathon en 1 h 50) · Photographie argentique
+
+
