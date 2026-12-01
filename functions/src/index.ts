@@ -1,9 +1,9 @@
+import "./options";
 import Anthropic from "@anthropic-ai/sdk";
 import * as admin from "firebase-admin";
-import {setGlobalOptions} from "firebase-functions/v2";
 import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
 
-import {ANTHROPIC_API_KEY, LIMITES, MODELES, REGION} from "./config";
+import {ANTHROPIC_API_KEY, LIMITES, MODELES} from "./config";
 import {chargerProfil, decrireRecherche, formaterProfil, idsValides, nomComplet, rechercheActive} from "./profil";
 import {
   OUTIL_ANALYSE, OUTIL_DECOUPAGE, OUTIL_IMPORT, OUTIL_LETTRE, OUTIL_REDACTION,
@@ -13,7 +13,6 @@ import {consommerQuota, journaliser, rembourserQuota} from "./quota";
 import {detacherApprenti, quitterEquipe} from "./cfa";
 
 admin.initializeApp();
-setGlobalOptions({region: REGION, maxInstances: 10});
 
 type Donnees = Record<string, unknown>;
 
