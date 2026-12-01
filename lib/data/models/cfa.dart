@@ -444,4 +444,8 @@ class Fil {
 }
 
 /// Lien d'invitation à partager pour un code donné.
-String lienInvitation(String code, {String? origine}) => '${origine ?? Uri.base.origin}/#/rejoindre/$code';
+String lienInvitation(String code, {String? origine}) {
+  final base = Uri.base;
+  final o = origine ?? (base.scheme == 'http' || base.scheme == 'https' ? base.origin : 'https://jallon.web.app');
+  return '$o/#/rejoindre/$code';
+}

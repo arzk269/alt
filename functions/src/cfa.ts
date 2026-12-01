@@ -391,6 +391,7 @@ export const syncProfil = onDocumentWritten("users/{uid}", async (event) => {
 export const surMessage = onDocumentCreated("cfas/{cfaId}/fils/{apprentiUid}/messages/{mid}", async (event) => {
   const {cfaId, apprentiUid} = event.params;
   const m = event.data?.data() ?? {};
+  if (m.seed === true) return;
   const deCfa = m.auteur === "cfa";
   const extrait = s(m.texte, 140);
   await db().doc(`cfas/${cfaId}/fils/${apprentiUid}`).set({
@@ -442,12 +443,14 @@ async function notifierParEmail(cfaId: string, apprentiUid: string, m: Donnees):
 }
 
 export const surLecture = onDocumentCreated("cfas/{cfaId}/annonces/{aid}/lectures/{uid}", async (event) => {
+  if (event.data?.data()?.seed === true) return;
   await db().doc(`cfas/${event.params.cfaId}/annonces/${event.params.aid}`).update({nbLectures: admin.firestore.FieldValue.increment(1)});
 });
 
 export const surAnnonce = onDocumentCreated("cfas/{cfaId}/annonces/{aid}", async (event) => {
   if (process.env.EMAILS_ACTIFS !== "true") return;
   const a = event.data?.data() ?? {};
+  if (a.seed === true) return;
   const cibles = Array.isArray(a.cibles) ? (a.cibles as string[]) : [];
   let suivis = db().collection(`cfas/${event.params.cfaId}/apprentis`) as admin.firestore.Query;
   if (cibles.length && !cibles.includes("toutes")) suivis = suivis.where("promoId", "in", cibles.slice(0, 30));
@@ -488,6 +491,7 @@ export const surInvite = onDocumentCreated("cfas/{cfaId}/invites/{email}", async
   if (process.env.EMAILS_ACTIFS !== "true") return;
   const {cfaId} = event.params;
   const invite = event.data?.data() ?? {};
+  if (invite.seed === true) return;
   const email = s(invite.email);
   const promoId = s(invite.promoId);
   if (!email || !promoId) return;

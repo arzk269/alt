@@ -1,0 +1,13 @@
+{
+  "name": "jalon-ecosysteme-demo",
+  "private": true,
+  "type": "module",
+  "description": "Crée et supprime l'écosystème de démonstration de Jalon (CFA, équipe, apprentis).",
+  "scripts": {
+    "creer": "node creer.mjs",
+    "effacer": "node effacer.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0"
+  }
+}
