@@ -125,7 +125,7 @@ class DemoRepository extends JalonRepository {
   }
 
   @override
-  Future<void> creerProfilSiAbsent({required String email, String prenom = '', String nom = ''}) async {}
+  Future<void> creerProfilSiAbsent({required String email, String prenom = '', String nom = '', String? typeCompte}) async {}
 
   @override
   Future<void> majProfil(Json champs) async {

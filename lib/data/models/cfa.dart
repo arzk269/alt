@@ -210,7 +210,7 @@ List<Alerte> alertesDe(ApprentiSuivi a, {Promo? promo, int seuilJours = 21, Date
   final alertes = <Alerte>[];
   final jours = a.joursSansActivite(now);
   if (a.nbCandidatures == 0 && jours >= 7) {
-    alertes.add(Alerte(TypeAlerte.aucuneCandidature, 'Aucune candidature depuis son arrivée (${jours} jours)', 3));
+    alertes.add(Alerte(TypeAlerte.aucuneCandidature, 'Aucune candidature depuis son arrivée ($jours jours)', 3));
   } else if (a.nbCandidatures > 0 && jours >= seuilJours) {
     alertes.add(Alerte(TypeAlerte.inactif, 'Sans activité depuis ${(jours / 7).floor()} semaines', 2));
   }

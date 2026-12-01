@@ -13,13 +13,27 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jalon/data/cfa_repository.dart';
+import 'package:jalon/data/functions.dart';
 import 'package:jalon/data/models/candidature.dart';
+import 'package:jalon/data/models/cfa.dart';
 import 'package:jalon/data/models/cv.dart';
 import 'package:jalon/data/models/profil.dart';
 import 'package:jalon/ui/icons.dart';
 import 'package:jalon/data/repository.dart';
 import 'package:jalon/features/auth/auth_screens.dart';
 import 'package:jalon/features/candidatures/candidature_screen.dart';
+import 'package:jalon/features/cfa/annonces_screen.dart';
+import 'package:jalon/features/cfa/apprenti_screen.dart';
+import 'package:jalon/features/cfa/cfa_shell.dart';
+import 'package:jalon/features/cfa/creer_espace_screen.dart';
+import 'package:jalon/features/cfa/equipe_screen.dart';
+import 'package:jalon/features/cfa/offres_screen.dart';
+import 'package:jalon/features/cfa/promos_screen.dart';
+import 'package:jalon/features/cfa/rejoindre_screen.dart';
+import 'package:jalon/features/cfa/reglages_cfa_screen.dart';
+import 'package:jalon/features/cfa/tableau_screen.dart';
+import 'package:jalon/features/mon_cfa/mon_cfa_screen.dart';
 import 'package:jalon/features/candidatures/candidatures_screen.dart';
 import 'package:jalon/features/candidatures/nouvelle_candidature_screen.dart';
 import 'package:jalon/features/dashboard/dashboard_screen.dart';
@@ -37,6 +51,7 @@ import 'package:jalon/ui/theme.dart';
 import 'package:jalon/ui/toast.dart';
 
 import 'fixtures.dart';
+import 'fixtures_cfa.dart';
 
 Future<void> _chargerPolices() async {
   final manifeste = json.decode(await rootBundle.loadString('FontManifest.json')) as List;
@@ -50,6 +65,11 @@ Future<void> _chargerPolices() async {
 }
 
 class _FauxFirestore extends Fake implements FirebaseFirestore {}
+
+class _FauxFunctions extends Fake implements JalonFunctions {
+  @override
+  Future<ApercuInvitation> apercuInvitation(String code) async => ApercuInvitation(code: code, cfaNom: 'CFA Industrie Île-de-France', promoNom: 'BTS CPI 2026-2028', type: 'apprenti');
+}
 
 List<Candidature> _candidatures() => [for (final (id, m) in candidaturesDemo()) Candidature.fromJson(id, m)];
 
@@ -79,14 +99,58 @@ List<Override> _overrides({DonneesProfil? donnees, List<Candidature>? candidatur
   ];
 }
 
-Widget _app(String chemin, Widget ecran, {bool shell = true, List<Override>? overrides}) {
+DonneesProfil _donnees(Profil p) => DonneesProfil(profil: p, formations: const [], experiences: const [], projets: const [], engagements: const []);
+
+/// Espace équipe d'un CFA : chargé de relations entreprises par défaut, administrateur sur demande.
+List<Override> _overridesCfa({bool admin = false, List<ApprentiSuivi>? apprentis}) {
+  final liste = apprentis ?? apprentisDemo;
+  return [
+    ..._overrides(donnees: _donnees(admin ? profilAdminDemo() : profilEquipeDemo())),
+    cfaRepositoryProvider.overrideWithValue(CfaRepository(_FauxFirestore(), admin ? 'admin-1' : moiDemo)),
+    espaceCfaProvider.overrideWith((_) => Stream.value(espaceDemo)),
+    membresProvider.overrideWith((_) => Stream.value(membresDemo)),
+    promosProvider.overrideWith((_) => Stream.value(promosDemo)),
+    apprentisSuivisProvider.overrideWith((_) => Stream.value(liste)),
+    invitesProvider.overrideWith((_) => Stream.value(invitesDemo)),
+    annoncesEquipeProvider.overrideWith((_) => Stream.value(annoncesDemo)),
+    offresEquipeProvider.overrideWith((_) => Stream.value(offresDemo)),
+    filsProvider.overrideWith((_) => Stream.value(filsDemo)),
+    suiviProvider.overrideWith((ref, uid) => Stream.value(liste.where((a) => a.uid == uid).firstOrNull)),
+    candidaturesSuiviesProvider.overrideWith((ref, uid) => Stream.value(candidaturesSuiviesDemo)),
+    notesProvider.overrideWith((ref, uid) => Stream.value(notesDemo)),
+    messagesProvider.overrideWith((ref, uid) => Stream.value(messagesDemo)),
+    functionsProvider.overrideWithValue(_FauxFunctions()),
+  ];
+}
+
+/// Apprenti rattaché à son CFA.
+List<Override> _overridesApprenti() {
+  final p = donneesDemo().profil;
+  final profil = Profil(uid: p.uid, prenom: p.prenom, nom: p.nom, emailCompte: p.emailCompte, titre: p.titre, onboardingTermine: true, cfa: rattachementDemo());
+  final d = donneesDemo();
+  return [
+    ..._overrides(donnees: DonneesProfil(profil: profil, formations: d.formations, experiences: d.experiences, projets: d.projets, engagements: d.engagements)),
+    cfaRepositoryProvider.overrideWithValue(CfaRepository(_FauxFirestore(), p.uid)),
+    annoncesApprentiProvider.overrideWith((_) => Stream.value(annoncesDemo)),
+    annoncesLuesProvider.overrideWith((_) => Stream.value({'an2'})),
+    offresRecuesProvider.overrideWith((_) => Stream.value(offresDemo)),
+    nonLusApprentiProvider.overrideWith((_) => Stream.value(1)),
+    messagesProvider.overrideWith((ref, uid) => Stream.value(messagesDemo)),
+    remarquesCandidatureProvider.overrideWith((ref, id) => Stream.value([messagesDemo.first])),
+  ];
+}
+
+Widget _app(String chemin, Widget ecran, {bool shell = true, bool cfa = false, List<Override>? overrides}) {
   final router = GoRouter(
     initialLocation: chemin,
     routes: [
       if (shell)
-        ShellRoute(builder: (c, s, child) => AppShell(child: child), routes: [GoRoute(path: chemin, builder: (_, _) => ecran)])
+        ShellRoute(
+          builder: (c, s, child) => cfa ? CfaShell(child: child) : AppShell(child: child),
+          routes: [GoRoute(path: Uri.parse(chemin).path, builder: (_, _) => ecran)],
+        )
       else
-        GoRoute(path: chemin, builder: (_, _) => ecran),
+        GoRoute(path: Uri.parse(chemin).path, builder: (_, _) => ecran),
     ],
   );
   return ProviderScope(
@@ -122,11 +186,12 @@ const _base = ['ordinateur', 'tablette', 'telephone'];
 const _limites = ['l599', 'l600', 'l1023', 'l1024'];
 
 class _Scenario {
-  const _Scenario(this.nom, this.chemin, this.ecran, {this.shell = true, this.tailles = _base, this.action, this.overrides, this.pleineHauteur = true, this.apercu});
+  const _Scenario(this.nom, this.chemin, this.ecran, {this.shell = true, this.cfa = false, this.tailles = _base, this.action, this.overrides, this.pleineHauteur = true, this.apercu});
   final String nom;
   final String chemin;
   final Widget ecran;
   final bool shell;
+  final bool cfa;
   final List<String> tailles;
   final Future<void> Function(WidgetTester t)? action;
   final List<Override> Function()? overrides;
@@ -218,6 +283,39 @@ final _scenarios = <_Scenario>[
     (etat as dynamic).allerEtape(1);
     await t.pump(const Duration(milliseconds: 400));
   }),
+  // Espace CFA.
+  _Scenario('cfa_tableau', '/cfa', const TableauCfaScreen(), cfa: true, tailles: [..._base, ..._limites, 'paysage'], overrides: _overridesCfa),
+  _Scenario('cfa_tableau_vide', '/cfa', const TableauCfaScreen(), cfa: true, overrides: () => _overridesCfa(admin: true, apprentis: const [])),
+  _Scenario('cfa_filtre', '/cfa', const TableauCfaScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], overrides: _overridesCfa, action: _texte('En entretien')),
+  _Scenario('cfa_panneau', '/cfa', const TableauCfaScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: _overridesCfa, action: (t) => _taper(t, find.byTooltip('Voir les candidatures').first)),
+  _Scenario('cfa_export', '/cfa', const TableauCfaScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: _overridesCfa, action: _texte('Exporter')),
+  _Scenario('cfa_modale_annonce', '/cfa', const TableauCfaScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: _overridesCfa, action: _texte('Annonce')),
+  _Scenario('cfa_apprenti', '/cfa/apprentis/a3', const ApprentiCfaScreen(uid: 'a3'), cfa: true, tailles: [..._base, ..._limites], overrides: _overridesCfa),
+  _Scenario('cfa_apprenti_echanges', '/cfa/apprentis/a3', const ApprentiCfaScreen(uid: 'a3'), cfa: true, overrides: _overridesCfa, action: (t) => _taper(t, find.text('Échanges').first)),
+  _Scenario('cfa_apprenti_notes', '/cfa/apprentis/a3', const ApprentiCfaScreen(uid: 'a3'), cfa: true, overrides: _overridesCfa, action: _texte('Notes internes')),
+  _Scenario('cfa_apprenti_long', '/cfa/apprentis/a5', const ApprentiCfaScreen(uid: 'a5'), cfa: true, tailles: const ['ordinateur', 'telephone'], overrides: _overridesCfa),
+  _Scenario('cfa_promos', '/cfa/promos', const PromosScreen(), cfa: true, tailles: [..._base, ..._limites], overrides: () => _overridesCfa(admin: true)),
+  _Scenario('cfa_modale_promo', '/cfa/promos', const PromosScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: () => _overridesCfa(admin: true), action: _texte('Nouvelle promo')),
+  _Scenario('cfa_modale_invitation', '/cfa/promos', const PromosScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: () => _overridesCfa(admin: true), action: _texte('Inviter par email')),
+  _Scenario('cfa_messages', '/cfa/messages', const AnnoncesScreen(), cfa: true, tailles: [..._base, 'l1024'], overrides: _overridesCfa, action: (t) async {
+    if (find.text('Léa Fontaine').evaluate().isNotEmpty) await _taper(t, find.text('Léa Fontaine').first);
+  }),
+  _Scenario('cfa_annonces', '/cfa/messages', const AnnoncesScreen(), cfa: true, overrides: _overridesCfa, action: _texte('Annonces')),
+  _Scenario('cfa_offres', '/cfa/offres', const OffresCfaScreen(), cfa: true, overrides: _overridesCfa),
+  _Scenario('cfa_modale_offre', '/cfa/offres', const OffresCfaScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: _overridesCfa, action: (t) => _taper(t, find.text('Partager une offre').last)),
+  _Scenario('cfa_equipe', '/cfa/equipe', const EquipeScreen(), cfa: true, tailles: [..._base, 'l600'], overrides: () => _overridesCfa(admin: true)),
+  _Scenario('cfa_equipe_charge', '/cfa/equipe', const EquipeScreen(), cfa: true, tailles: const ['telephone'], overrides: _overridesCfa),
+  _Scenario('cfa_modale_membre', '/cfa/equipe', const EquipeScreen(), cfa: true, tailles: const ['ordinateur', 'telephone'], pleineHauteur: false, overrides: () => _overridesCfa(admin: true), action: _texte('Inviter un membre')),
+  _Scenario('cfa_reglages', '/cfa/reglages', const ReglagesCfaScreen(), cfa: true, overrides: () => _overridesCfa(admin: true)),
+  _Scenario('cfa_creer', '/cfa/creer', const CreerEspaceScreen(), shell: false, overrides: () => _overrides(donnees: _donnees(const Profil(uid: 'x', prenom: 'Nadia', typeCompte: 'cfa')))),
+  _Scenario('rejoindre', '/rejoindre/K7MPX2QA', const RejoindreScreen(code: 'K7MPX2QA'), shell: false, tailles: [..._base, 'paysage'], overrides: _overridesCfa),
+  // Côté apprenti rattaché.
+  _Scenario('mon_cfa', '/mon-cfa', const MonCfaScreen(), tailles: [..._base, ..._limites], overrides: _overridesApprenti),
+  _Scenario('mon_cfa_offres', '/mon-cfa', const MonCfaScreen(), tailles: const ['telephone'], overrides: _overridesApprenti, action: _texte('Offres')),
+  _Scenario('accueil_cfa', '/accueil', const DashboardScreen(), tailles: const ['ordinateur', 'telephone'], overrides: _overridesApprenti),
+  _Scenario('candidature_cfa', '/candidatures/k8Qa1', const CandidatureScreen(id: 'k8Qa1'), tailles: const ['ordinateur', 'telephone'], overrides: _overridesApprenti),
+  _Scenario('reglages_cfa_apprenti', '/reglages', const ReglagesScreen(), tailles: const ['ordinateur', 'telephone'], overrides: _overridesApprenti),
+  _Scenario('nouvelle_offre_cfa', '/candidatures/nouvelle?offre=o1', const NouvelleCandidatureScreen(offreId: 'o1'), tailles: const ['ordinateur', 'telephone'], overrides: _overridesApprenti),
 ];
 
 final _apercus = <String, List<Uint8List>>{};
@@ -255,7 +353,7 @@ void main() {
         final pages = _apercus[sc.apercu] ?? const <Uint8List>[];
         rasteriserPdf = (_) async => pages;
 
-        await tester.pumpWidget(_app(sc.chemin, sc.ecran, shell: sc.shell, overrides: sc.overrides?.call()));
+        await tester.pumpWidget(_app(sc.chemin, sc.ecran, shell: sc.shell, cfa: sc.cfa, overrides: sc.overrides?.call()));
         for (var i = 0; i < 8; i++) {
           await tester.pump(const Duration(milliseconds: 120));
         }
